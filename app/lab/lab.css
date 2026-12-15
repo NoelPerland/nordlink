@@ -1,8 +1,8 @@
 .nord {
-  --lab-blue: #2457d6;
+  --lab-blue: var(--blue);
   --lab-orange: #a84312;
   --lab-rule: 1px solid #d7d9d4;
-  color: #191919;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .nl-wrap {
@@ -16,6 +16,13 @@
   font-weight: 530;
   line-height: 1.12;
   letter-spacing: -0.045em;
+}
+.nord h1 em {
+  font:
+    italic 440 1.05em "Source Serif 4 Variable",
+    Georgia,
+    serif;
+  color: var(--blue);
 }
 .nord h1 {
   font-size: clamp(36px, 4.4vw, 68px);

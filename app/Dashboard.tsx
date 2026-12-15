@@ -11,11 +11,12 @@ import {
   Minus,
   X,
   MapPin,
-  Activity,
+  ArrowDown,
 } from "lucide-react";
 import type { Network } from "../lib/network";
 import type { Summary } from "../lib/reports";
 import { providers } from "../lib/catalog";
+import { Week, FiberInvitation } from "./Signals";
 import { useNord } from "./Shell";
 type Rows = Summary["reports"];
 const cities: [string, number, number][] = [
@@ -43,8 +44,12 @@ const date = (s: string) =>
   });
 function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
   const { show, summary } = useNord();
-  const [selected, pick] = useState(""),
+  const [selected, setCity] = useState(""),
     [zoom, setZoom] = useState(1);
+  function pick(name: string) {
+    setCity(name);
+    setZoom(name ? Math.max(1.5, zoom) : 1);
+  }
   const selectedCity = cities.find((c) => c[0] === selected);
   const local = rows.filter((r) => r.municipality === selected);
   const x = selectedCity?.[1] ?? 345,
@@ -64,7 +69,7 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
               "translate(" +
               (340 - x * zoom) +
               "px," +
-              (231 - y * zoom) +
+              ((selected ? 175 : 231) - y * zoom) +
               "px) scale(" +
               zoom +
               ")",
@@ -106,10 +111,19 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
                   1 / Math.sqrt(zoom) +
                   ")"
                 }
-                className="pin"
+                className={selected === name ? "pin chosen" : "pin"}
                 onClick={() => pick(name)}
               >
                 <circle r="15" fill="transparent" />
+                {(name === selected || (!selected && name === "Stockholm")) && (
+                  <circle
+                    className="locator"
+                    r="13"
+                    fill="none"
+                    stroke="#25579e"
+                    strokeWidth="1.5"
+                  />
+                )}
                 <circle
                   r={name === "Stockholm" || hits.length ? 8 : 5.2}
                   stroke="white"
@@ -134,6 +148,32 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
           })}
         </g>
       </svg>
+      <svg className="compass" viewBox="0 0 52 68" aria-hidden="true">
+        <text
+          x="26"
+          y="12"
+          textAnchor="middle"
+          fill="currentColor"
+          fontSize="13"
+        >
+          N
+        </text>
+        <circle
+          cx="26"
+          cy="41"
+          r="18"
+          stroke="currentColor"
+          fill="none"
+          opacity=".6"
+        />
+        <path
+          d="M26 16L32 41L26 66L20 41Z"
+          fill="#fffdf3"
+          stroke="currentColor"
+        />
+        <path d="M26 16L26 41H20ZM26 66V41H32Z" fill="currentColor" />
+        <path d="M3 41H49" stroke="currentColor" />
+      </svg>
       <div className="zoom">
         <button
           aria-label="Zoom in"
@@ -146,7 +186,6 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
           aria-label="Zoom out"
           disabled={zoom === 1}
           onClick={() => {
-            setZoom(1);
             pick("");
           }}
         >
@@ -160,14 +199,14 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
           value={selected}
           onChange={(e) => pick(e.target.value)}
         >
-          <option value="">All cities</option>
+          <option value="">Select city</option>
           {cities.map(([c]) => (
             <option key={c}>{c}</option>
           ))}
         </select>
       </label>
       {selected ? (
-        <div className="mapnote">
+        <div className="mapnote" aria-live="polite">
           <button aria-label="Close city" onClick={() => pick("")}>
             <X size={16} />
           </button>
@@ -178,6 +217,12 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
               : "Counts unavailable"}
             {local.some((r) => r.possible) ? " · Possible outage" : ""}
           </div>
+          {!slug &&
+            local.map((r) => (
+              <div key={r.provider}>
+                {providers.find((p) => p.slug === r.provider)?.name} · {r.count}
+              </div>
+            ))}
           <button className="link" onClick={() => show("report", selected)}>
             Report issue <ArrowRight size={14} />
           </button>
@@ -278,12 +323,17 @@ function Chart({ data }: { data: Network["routing"] }) {
         {values[day]} <span>networks visible · {fmt(day)}</span>
       </div>
       <div className="graph">
+        <div aria-hidden className="ticks">
+          <span>{high}</span>
+          <span>{Number(((high + low) / 2).toFixed(1))}</span>
+          <span>{low}</span>
+        </div>
         <svg
           viewBox="0 0 500 130"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          {[10, 45, 80, 115].map((y) => (
+          {[9, 64, 119].map((y) => (
             <path
               key={y}
               d={"M0 " + y + "h500"}
@@ -310,6 +360,14 @@ function Chart({ data }: { data: Network["routing"] }) {
             fill="none"
             strokeLinejoin="round"
           />
+          <line
+            x1={points[day].x}
+            x2={points[day].x}
+            y1="8"
+            y2="119"
+            stroke="#69859a"
+            strokeDasharray="3 3"
+          />
           <circle
             {...{ cx: points[day].x, cy: points[day].y }}
             r="5"
@@ -324,6 +382,13 @@ function Chart({ data }: { data: Network["routing"] }) {
           value={day}
           aria-valuetext={fmt(day) + " " + values[day] + " networks"}
           onChange={(e) => focus(+e.target.value)}
+          onPointerLeave={(e) => {
+            if (
+              e.pointerType === "mouse" &&
+              document.activeElement !== e.currentTarget
+            )
+              focus(undefined);
+          }}
           onPointerMove={(e) => {
             const box = e.currentTarget.getBoundingClientRect();
             focus(
@@ -425,27 +490,21 @@ export default function Dashboard({ slug }: { slug?: string }) {
               <ArrowLeft size={16} />
               All providers
             </a>
-          ) : (
-            <div className="eyebrow">
-              <span className="flag" />
-              SWEDEN <span className="sep" /> NETWORK OVERVIEW
-            </div>
-          )}
+          ) : null}
           <h1>
             {p ? (
               <>
                 {p.name}
                 <br />
-                outage reports
+                <em>outage reports</em>
               </>
             ) : (
               <>
                 Internet status
                 <br />
-                in Sweden
+                <em>in Sweden.</em>
               </>
             )}
-            <em>.</em>
           </h1>
           <div className="status" role="status">
             <i
@@ -467,10 +526,7 @@ export default function Dashboard({ slug }: { slug?: string }) {
                 p.name +
                 " for confirmation."
               : net?.radarAt
-                ? "Checked " +
-                  date(net.radarAt) +
-                  " Stockholm time · " +
-                  net.radarSource
+                ? "Checked " + date(net.radarAt) + " · " + net.radarSource
                 : "National readings may miss local issues."}
           </p>
           {p ? (
@@ -490,9 +546,15 @@ export default function Dashboard({ slug }: { slug?: string }) {
               <Gauge size={19} />
               Quick check
             </button>
-            <button className="secondary" onClick={() => show("report")}>
-              Report an issue <ArrowUpRight size={17} />
-            </button>
+            {!p ? (
+              <a className="secondary" href="#providers">
+                View providers <ArrowDown size={16} />
+              </a>
+            ) : (
+              <button className="secondary" onClick={() => show("report")}>
+                Report an issue <ArrowUpRight size={17} />
+              </button>
+            )}
           </div>
         </div>
         <MapView rows={rows} slug={slug} />
@@ -588,7 +650,17 @@ export default function Dashboard({ slug }: { slug?: string }) {
             <h2>Community activity</h2>
             <span className="small">Sweden · 24h</span>
           </div>
-          {summary?.available ? (
+          {summary?.available && !summary.reports.length ? (
+            <div className="quiet">
+              <p>
+                No one has reported a connection problem in the last 24 hours.
+                If yours is slow or down, let others nearby know.
+              </p>
+              <button className="link" onClick={() => show("report")}>
+                Report a problem <ArrowRight size={16} />
+              </button>
+            </div>
+          ) : summary?.available ? (
             <>
               <div className="metric">
                 {sum(summary.reports)} <span>reports across all providers</span>
@@ -638,7 +710,9 @@ export default function Dashboard({ slug }: { slug?: string }) {
               )}
             </>
           ) : (
-            <p>Community counts unavailable.</p>
+            <p>
+              {summary ? "Community counts unavailable." : "Checking reports…"}
+            </p>
           )}
         </section>
         <section>
@@ -646,6 +720,7 @@ export default function Dashboard({ slug }: { slug?: string }) {
             <h2>National incidents</h2>
             <span className="small">7 days</span>
           </div>
+          {net?.radarAt && <Week network={net} />}
           {!net?.radarAt ? (
             <p>
               {net === undefined ? "Checking…" : "Incident feed unavailable."}
@@ -664,16 +739,7 @@ export default function Dashboard({ slug }: { slug?: string }) {
                 )}
               </div>
             ))
-          ) : (
-            <p>
-              {net.radarStale
-                ? "No incidents in the last available snapshot."
-                : "No national incidents recorded by " +
-                  net.radarSource +
-                  " in the past seven days."}{" "}
-              Local issues can still affect your connection.
-            </p>
-          )}
+          ) : null}
           {net && net.events.length > 3 && (
             <button className="link" onClick={() => expand(!expanded)}>
               {expanded ? "Show fewer" : "Show all incidents"}
@@ -684,17 +750,7 @@ export default function Dashboard({ slug }: { slug?: string }) {
           </button>
         </section>
       </div>
-      <a href={base + "/lab"} className="lablink reveal">
-        <Activity size={34} />
-        <div>
-          <h2>Fiber Lab</h2>
-          <p>
-            Trace a simulated outage from Stockholm to Uppsala and replay the
-            recovery.
-          </p>
-        </div>
-        <ArrowRight size={28} />
-      </a>
+      <FiberInvitation base={base} />
     </main>
   );
 }

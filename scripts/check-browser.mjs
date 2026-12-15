@@ -37,6 +37,18 @@ try {
       await page.screenshot({ path: process.env.SHOTS + "/" + width + ".png" });
   }
   console.log(await page.locator(".intro").innerText());
+  if (await page.locator(".week").count()) {
+    const periods = page.locator(".week button");
+    assert.equal(await periods.count(), 7);
+    await periods.first().click();
+    assert.equal(await periods.first().getAttribute("aria-pressed"), "true");
+  }
+  if (await page.locator(".graph").count()) {
+    const slider = page.locator(".graph input");
+    await slider.press("Home");
+    assert.equal(await slider.inputValue(), "0");
+    await slider.press("End");
+  }
   await page.locator(".pin").first().click();
   await page.locator(".mapnote .link").click();
   assert.equal(
@@ -52,7 +64,7 @@ try {
   await page.locator("input[type=text],.search input").first().fill("Telia");
   await page.keyboard.press("Enter");
   await page.waitForURL("**/providers/telia", { timeout: 10000 });
-  await page.getByText("Lab", { exact: true }).click();
+  await page.locator(".lablink").click();
   await page.waitForURL("**/lab", { timeout: 10000 });
   await page.getByRole("button", { name: /Visby/ }).click();
   assert.equal(await page.locator(".nl-details h2").innerText(), "Visby");

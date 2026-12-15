@@ -1,6 +1,7 @@
 import { GeistSans } from "geist/font/sans";
 import { site } from "../lib/catalog";
 import Shell from "./Shell";
+import "@fontsource-variable/source-serif-4/standard-italic.css";
 import "./style.css";
 export const metadata = {
   metadataBase: new URL(site),

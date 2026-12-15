@@ -20,6 +20,25 @@ type State = {
 };
 const Context = createContext<State>({ base: "", show: () => {} });
 export const useNord = () => useContext(Context);
+function StockholmTime() {
+  const [time, set] = useState("");
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Stockholm",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    const tick = () => set(fmt.format(new Date()));
+    tick();
+    const timer = setInterval(tick, 10000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span className="stockholm">
+      <span className="flag" /> Stockholm <time>{time}</time>
+    </span>
+  );
+}
 function Brand() {
   return (
     <span className="brand">
@@ -114,6 +133,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
               Lab
             </a>
           </nav>
+          <StockholmTime />
           <button className="btn ink" onClick={() => show("report")}>
             <Plus size={17} />
             Report issue

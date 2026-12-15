@@ -56,14 +56,15 @@ export default function Monitor() {
       <div className="nl-wrap">
         <div className="nl-title">
           <div>
-            <small>LAB &nbsp; / &nbsp; SIMULATION</small>
-            <h1>Stockholm fiber network</h1>
+            <h1>
+              Stockholm <em>Fiber Lab</em>
+            </h1>
           </div>
           <div className="nl-tag">Simulated data · {clock(minute)} UTC</div>
         </div>
         <p className="nl-lead">
-          Choose a link to inspect its performance. Replay the incident to see
-          how the network recovers.
+          Uppsala started losing packets at 09:30 UTC. Select a link to compare
+          its latency, then replay the incident to see when it recovered.
         </p>
         <section className="nl-stats" aria-label="Network totals">
           <div>
