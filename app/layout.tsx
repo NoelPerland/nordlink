@@ -1,0 +1,22 @@
+import { GeistSans } from "geist/font/sans";
+import { site } from "../lib/catalog";
+import Shell from "./Shell";
+import "./style.css";
+export const metadata = {
+  metadataBase: new URL(site),
+  title: {
+    default: "Nordlink — Internet status in Sweden",
+    template: "%s · Nordlink",
+  },
+  description:
+    "Explore Swedish internet disruptions, check your connection and see local reports from other subscribers.",
+};
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body className={GeistSans.className}>
+        <Shell>{children}</Shell>
+      </body>
+    </html>
+  );
+}

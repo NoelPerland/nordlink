@@ -1,0 +1,96 @@
+.nd-test {
+  color: #191919;
+  font-variant-numeric: tabular-nums;
+}
+.nd-test button {
+  cursor: pointer;
+  font: inherit;
+  border: 0;
+  color: inherit;
+  background: none;
+}
+.nd-head,
+.nd-test dl > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.nd-head h2 {
+  font-size: clamp(22px, 5vw, 28px);
+  letter-spacing: -0.04em;
+  font-weight: 550;
+  margin: 0;
+}
+.nd-head button {
+  font-size: 26px;
+  width: 36px;
+  height: 36px;
+  line-height: 1;
+}
+.nd-options {
+  margin-top: 22px;
+  display: flex;
+  border-bottom: 1px solid #d5d5d0;
+}
+.nd-options button {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+.nd-options button[aria-pressed="true"] {
+  border-color: #2457d6;
+  color: #2457d6;
+  font-weight: 550;
+}
+.nd-options button:disabled {
+  cursor: wait;
+}
+.nd-test p {
+  color: #555753;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.nd-test dl {
+  margin: 20px 0;
+}
+.nd-test dl > div {
+  border-block-end: 1px solid #dededa;
+  padding: 10px 0;
+}
+.nd-test dt {
+  text-transform: capitalize;
+  font-size: 14px;
+}
+.nd-test dd {
+  margin: 0;
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  text-align: right;
+}
+.nd-test small {
+  font-size: 14px;
+  font-weight: 400;
+  color: #60635c;
+}
+.nd-test .nd-go {
+  width: 100%;
+  padding: 13px;
+  font-weight: 550;
+  border-radius: 7px;
+  color: white;
+  background: #2457d6;
+}
+.nd-test .nd-go:hover {
+  background: #173f9f;
+}
+.nd-test a {
+  display: block;
+  font-size: 13px;
+  color: #2457d6;
+  margin-top: 15px;
+  text-align: center;
+}

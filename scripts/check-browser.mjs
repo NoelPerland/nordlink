@@ -1,0 +1,62 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath:
+    process.env.CHROME_PATH ||
+    "C:/Program Files/Google/Chrome/Application/chrome.exe",
+});
+const origin = process.env.TEST_URL || "http://127.0.0.1:3250";
+const page = await browser.newPage();
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+page.on("response", (r) => {
+  if (r.status() >= 400) console.log(r.status(), r.url().slice(0, 120));
+});
+try {
+  await page.goto(origin);
+  await page.waitForFunction(
+    () => !document.querySelector(".status")?.textContent.includes("Checking"),
+    null,
+    { timeout: 20000 },
+  );
+  for (const [width, height] of [
+    [1366, 768],
+    [390, 844],
+    [360, 640],
+    [844, 390],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(300);
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    if (process.env.SHOTS)
+      await page.screenshot({ path: process.env.SHOTS + "/" + width + ".png" });
+  }
+  console.log(await page.locator(".intro").innerText());
+  await page.locator(".pin").first().click();
+  await page.locator(".mapnote .link").click();
+  assert.equal(
+    await page.locator("[name=municipality]").inputValue(),
+    "Stockholm",
+  );
+  await page.keyboard.press("Escape");
+  await page.getByText("Quick check", { exact: true }).click();
+  await page.getByText("Start quick check").click();
+  await page.getByText("Test again").waitFor({ timeout: 20000 });
+  console.log(await page.locator("dialog").innerText());
+  await page.keyboard.press("Escape");
+  await page.locator("input[type=text],.search input").first().fill("Telia");
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/providers/telia", { timeout: 10000 });
+  await page.getByText("Lab", { exact: true }).click();
+  await page.waitForURL("**/lab", { timeout: 10000 });
+  await page.waitForTimeout(600);
+  console.log(await page.title(), page.url());
+  assert.equal(errors.length, 0, errors.join(","));
+} finally {
+  await browser.close();
+}
