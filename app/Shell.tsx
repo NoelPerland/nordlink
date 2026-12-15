@@ -9,6 +9,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { Plus, X, Menu, CheckCircle2 } from "lucide-react";
+import Coast from "./Coast";
 import { findArea, issues, providers, municipalities } from "../lib/catalog";
 import type { Summary } from "../lib/reports";
 import { MotionButton } from "./Motion";
@@ -136,7 +137,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   function show(m: Modal, c = "") {
     if (menu) burger.current?.focus();
     toggle(false);
-    town(c || findArea(path.split("/areas/")[1]) || "");
+    town(
+      c ||
+        findArea(path.split("/areas/")[1]) ||
+        (provider &&
+          findArea(new URLSearchParams(location.search).get("area") || "")) ||
+        "",
+    );
     set(m);
   }
   function close() {
@@ -348,15 +355,15 @@ function Report({
     <>
       <CheckCircle2 size={32} />
       <h2>Report counted</h2>
-      <p>Your report is now included in the community totals.</p>
+
       <button className="btn blue" onClick={close}>
         Done
       </button>
     </>
   ) : (
     <form onSubmit={send}>
+      <Coast />
       <h2>Report an issue</h2>
-      <p>Share what’s happening with your connection.</p>
       <label>
         Provider
         <select name="provider" required defaultValue={slug || ""}>
@@ -377,18 +384,19 @@ function Report({
           ))}
         </select>
       </label>
-      <label>
-        Issue
-        <select name="issue">
-          {issues.map((i) => (
-            <option key={i}>{i}</option>
-          ))}
-        </select>
-      </label>
-      <p className="small">
-        Only counts by provider and municipality are public. A temporary cookie
-        prevents duplicate reports.
-      </p>
+      <fieldset>
+        <legend>What’s wrong?</legend>
+        {issues.map((i) => (
+          <label key={i}>
+            <input type="radio" name="issue" value={i} required />
+            {i === "Intermittent connection" ? "Cuts in and out" : i}
+          </label>
+        ))}
+      </fieldset>
+      <details className="small">
+        <summary>What’s shared?</summary>Only counts by provider and area are
+        public. A temporary cookie prevents duplicate reports.
+      </details>
       {error && <p role="alert">{error}</p>}
       <button disabled={busy} className="btn blue">
         {busy ? "Submitting…" : "Submit report"}

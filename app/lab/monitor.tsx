@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { clock, end, onset, recovery, routes, sample } from "./model";
 
 const metrics = {
-  latency: { label: "Latency", unit: "ms", max: 60 },
+  latency: { label: "Latency", unit: "ms", max: 75 },
   loss: { label: "Packet loss", unit: "%", max: 5 },
   load: { label: "Utilization", unit: "%", max: 100 },
 };
@@ -46,27 +46,227 @@ export default function Monitor() {
   const line = points.map((p) => p.join(",")).join(" ");
   const cursor = hover ?? 30;
   const timeline = [
-    [0, "All six links within limits"],
-    [onset, "Kiruna exceeded the 1% loss limit"],
+    [0, "All links healthy"],
+    [onset, "Kiruna packet loss above 1%"],
     ...(ack === null ? [] : [[ack, "Alert acknowledged"]]),
     [recovery, "Kiruna returned to normal"],
   ] as [number, string][];
 
   return (
     <main className="nord">
-      <div className="nl-wrap">
-        <div className="nl-title">
-          <div>
-            <h1>Sweden Fiber Lab</h1>
+      <div className="nl-stage">
+        <div className="nl-console nl-details">
+          <h1>Fiber Lab</h1>
+          <p className="nl-lead">Replay the simulated Kiruna outage.</p>
+          <div className="nl-row route-title">
+            <h2>Malmö to {active.name}</h2>
+            <strong className={active.degraded ? "nl-warn" : "nl-ok"}>
+              {active.degraded ? "Degraded" : "Healthy"}
+            </strong>
           </div>
-          <div className="nl-tag">Simulated data · {clock(minute)} UTC</div>
+          <div className="nl-tabs">
+            {(Object.keys(metrics) as (keyof typeof metrics)[]).map((key) => (
+              <button
+                key={key}
+                aria-pressed={metric === key}
+                onClick={() => setMetric(key)}
+              >
+                {metrics[key].label}
+                <strong>
+                  {active[key]} {metrics[key].unit}
+                </strong>
+              </button>
+            ))}
+          </div>
+          <div className="nl-row">
+            <span>{label} · UTC</span>
+            <output>
+              {clock(minute - 30 + cursor)} · {history[cursor]} {unit}
+            </output>
+          </div>
+          <div
+            className="nl-plot"
+            style={{
+              color: active.degraded ? "var(--lab-orange)" : "var(--lab-blue)",
+            }}
+          >
+            <div className="nl-axis" aria-hidden="true">
+              <span>{max}</span>
+              <span>{max / 2}</span>
+              <span>0</span>
+            </div>
+            <svg
+              viewBox="0 0 480 150"
+              preserveAspectRatio="none"
+              role="img"
+              aria-label={`${label} ranges from ${Math.min(...history)} to ${Math.max(...history)} ${unit}`}
+              onPointerMove={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                inspect(
+                  Math.min(
+                    30,
+                    Math.max(
+                      0,
+                      Math.round((30 * (e.clientX - r.left)) / r.width),
+                    ),
+                  ),
+                );
+              }}
+              onPointerLeave={() => inspect(null)}
+            >
+              {[5, 41, 77, 113, 150].map((y) => (
+                <path
+                  key={y}
+                  d={`M0 ${y}h480`}
+                  stroke="#c3c6cd"
+                  strokeDasharray="4 4"
+                />
+              ))}
+              <polygon
+                points={"0,150 " + line + " 480,150"}
+                fill="currentColor"
+                opacity=".06"
+              />
+              <polyline
+                points={line}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <path
+                d={`M${points[cursor][0]} 0v150`}
+                stroke="currentColor"
+                opacity=".55"
+              />
+              <circle
+                cx={points[cursor][0]}
+                cy={points[cursor][1]}
+                r="5"
+                fill="currentColor"
+              />
+            </svg>
+            <div className="nl-row">
+              {[30, 20, 10, 0].map((t) => (
+                <span key={t}>{clock(minute - t)}</span>
+              ))}
+            </div>
+          </div>
+          <section className="nl-play">
+            <button
+              className="nl-action"
+              onClick={() => {
+                if (minute === end) seek(onset);
+                setPlaying(!playing);
+              }}
+            >
+              {playing ? "Pause" : minute === end ? "Replay" : "Play"}
+            </button>
+            <span>09:30</span>
+            <input
+              type="range"
+              min={onset}
+              max={end}
+              value={minute}
+              aria-label="Replay minute"
+              aria-valuetext={clock(minute) + " UTC"}
+              onChange={(e) => seek(+e.target.value)}
+            />
+            <span>10:00</span>
+            <button
+              onClick={() => {
+                seek(onset);
+                acknowledge(null);
+                select(0);
+                setMetric("latency");
+              }}
+            >
+              Restart
+            </button>
+          </section>
         </div>
-        <p className="nl-lead">
-          The simulated link from Malmö to Kiruna started losing packets at
-          09:30 UTC. Select a link to compare its latency, then replay the
-          incident to see when it recovered.
-        </p>
-        <RouteDrum selected={selected} select={select} minute={minute} />
+        <section className="nl-map" aria-label="Simulated routes from Malmö">
+          <div className="nl-sheet">
+            <svg
+              viewBox="0 0 640 520"
+              preserveAspectRatio="xMidYMid slice"
+              aria-hidden="true"
+            >
+              <image
+                href="/nordlink-static/sweden.svg"
+                x="-200"
+                y="-150"
+                width="1100"
+                height="835"
+              />
+              {links.map(({ x, y, name, lx, ly }, i) => (
+                <g key={name}>
+                  <path
+                    d={`M291 456 Q${x - 70} ${y + 42} ${x} ${y}`}
+                    stroke="#31587e"
+                    fill="none"
+                    strokeWidth="1.8"
+                    opacity=".7"
+                  />
+                  <path
+                    d={`M${x} ${y} L${lx} ${ly}`}
+                    stroke="#203e62"
+                    strokeWidth="1.5"
+                  />
+                  <circle
+                    cx={x}
+                    cy={y}
+                    r={i === selected ? 7 : 5}
+                    fill="#124fbf"
+                    stroke="#fff"
+                    strokeWidth="2"
+                  />
+                </g>
+              ))}
+              <path
+                id="link-flight"
+                d={`M291 456 Q${active.x - 70} ${active.y + 42} ${active.x} ${active.y}`}
+                stroke={active.degraded ? "#ac4114" : "#124fbf"}
+                strokeWidth="4"
+                fill="none"
+                strokeDasharray={active.degraded ? "8 4" : undefined}
+              />
+              <circle
+                className="nl-packet"
+                r="6"
+                fill="white"
+                stroke="#092d51"
+                strokeWidth="3"
+                style={{
+                  offsetPath: `path("M291 456 Q${active.x - 70} ${active.y + 42} ${active.x} ${active.y}")`,
+                }}
+                key={active.name}
+              />
+              <circle
+                cx="291"
+                cy="456"
+                r="8"
+                fill="#0c243e"
+                stroke="white"
+                strokeWidth="3"
+              />
+              <path d="M288 456H195" stroke="#12385a" strokeWidth="1.6" />
+            </svg>
+            {links.map(({ name, lx, ly }, i) => (
+              <button
+                key={name}
+                onClick={() => select(i)}
+                aria-pressed={i === selected}
+                style={{ left: lx / 6.4 + "%", top: ly / 5.2 + "%" }}
+              >
+                {name}
+              </button>
+            ))}
+            <b>Malmö</b>
+          </div>
+        </section>
+      </div>
+      <div className="wrap">
         <section className="nl-stats" aria-label="Network totals">
           <div>
             Healthy links
@@ -75,7 +275,7 @@ export default function Monitor() {
             </strong>
           </div>
           <div>
-            Total throughput
+            Throughput
             <strong>
               {total.toFixed(1)} <em>Gbit/s</em>
             </strong>
@@ -87,7 +287,7 @@ export default function Monitor() {
             </strong>
           </div>
           <div>
-            <a href="#incident">Active incidents</a>
+            <a href="#incident">Incidents</a>
             <strong className={incident ? "nl-warn" : ""}>
               {incident ? "1" : "0"}{" "}
               <em>
@@ -99,220 +299,6 @@ export default function Monitor() {
               </em>
             </strong>
           </div>
-        </section>
-        <div className="nl-grid">
-          <section className="nl-map">
-            <div className="nl-row">
-              <h2>Fiber topology</h2>
-              <span>Malmö hub</span>
-            </div>
-            <div className="nl-network">
-              <svg viewBox="0 0 600 360" aria-hidden="true">
-                <defs>
-                  <pattern
-                    id="grid"
-                    width="14"
-                    height="14"
-                    patternUnits="userSpaceOnUse"
-                  >
-                    <circle cx="2" cy="2" r="1" fill="#466279" opacity=".46" />
-                  </pattern>
-                </defs>
-                <rect width="600" height="360" fill="url(#grid)" />
-                {links.map(({ x, y, degraded, name }, i) => (
-                  <g
-                    key={name}
-                    stroke={degraded ? "var(--lab-orange)" : "var(--lab-blue)"}
-                  >
-                    <path
-                      d={`M385 165 L${x} ${y}`}
-                      opacity={i === selected ? 1 : 0.55}
-                      strokeWidth={i === selected ? 4 : 2}
-                      strokeDasharray={degraded ? "6 4" : undefined}
-                    />
-                    {i === selected && (
-                      <path
-                        key={name}
-                        fill="none"
-                        className="trace-link"
-                        pathLength={1}
-                        strokeWidth="5"
-                        stroke="#f9c056"
-                        d={`M385 165 L${x} ${y}`}
-                      />
-                    )}
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={i === selected ? 20 : 13}
-                      opacity=".2"
-                      fill="currentColor"
-                    />
-                    <circle cx={x} cy={y} r="7" strokeWidth="3" fill="#fff" />
-                  </g>
-                ))}
-                <circle cx="385" cy="165" r="25" fill="#74aaff33" />
-                <circle
-                  cx="385"
-                  cy="165"
-                  r="11"
-                  stroke="#191919"
-                  strokeWidth="4"
-                  fill="#fff"
-                />
-              </svg>
-              {links.map(({ name, x, y, degraded }, i) => (
-                <button
-                  key={name}
-                  aria-label={name + (degraded ? ", degraded" : ", healthy")}
-                  aria-pressed={i === selected}
-                  onClick={() => select(i)}
-                  className={degraded ? "nl-warn" : ""}
-                  style={{ left: x / 6 + "%", top: y / 3.6 + "%" }}
-                >
-                  {name}
-                </button>
-              ))}
-              <b>Malmö</b>
-            </div>
-            <div className="nl-key">
-              <span>● Healthy</span>
-              <span className="nl-warn">┄ Degraded</span>
-              <span>◉ Core</span>
-            </div>
-          </section>
-          <section className="nl-details">
-            <div className="nl-row">
-              <h2>{active.name}</h2>
-              <span className={active.degraded ? "nl-warn" : "nl-ok"}>
-                {active.degraded ? "Degraded" : "Healthy"} · {active.capacity}{" "}
-                Gbit/s
-              </span>
-            </div>
-            <div className="nl-tabs">
-              {(Object.keys(metrics) as (keyof typeof metrics)[]).map((key) => (
-                <button
-                  key={key}
-                  aria-pressed={metric === key}
-                  onClick={() => setMetric(key)}
-                >
-                  {metrics[key].label}
-                  <strong>
-                    {active[key]} {metrics[key].unit}
-                  </strong>
-                </button>
-              ))}
-            </div>
-            <div className="nl-row">
-              <span>{label} · 30 min</span>
-              <output>
-                {clock(minute - 30 + cursor)} · {history[cursor]} {unit}
-              </output>
-            </div>
-            <div
-              className="nl-plot"
-              style={{
-                color: active.degraded
-                  ? "var(--lab-orange)"
-                  : "var(--lab-blue)",
-              }}
-            >
-              <div className="nl-axis" aria-hidden="true">
-                <span>{max}</span>
-                <span>{max / 2}</span>
-                <span>0</span>
-              </div>
-              <svg
-                viewBox="0 0 480 150"
-                preserveAspectRatio="none"
-                role="img"
-                aria-label={`${label} ranges from ${Math.min(...history)} to ${Math.max(...history)} ${unit}`}
-                onPointerMove={(e) => {
-                  const r = e.currentTarget.getBoundingClientRect();
-                  inspect(
-                    Math.min(
-                      30,
-                      Math.max(
-                        0,
-                        Math.round((30 * (e.clientX - r.left)) / r.width),
-                      ),
-                    ),
-                  );
-                }}
-                onPointerLeave={() => inspect(null)}
-              >
-                {[5, 41, 77, 113, 150].map((y) => (
-                  <path
-                    key={y}
-                    d={`M0 ${y}h480`}
-                    stroke="#c3c6cd"
-                    strokeDasharray="4 4"
-                  />
-                ))}
-                <polygon
-                  points={"0,150 " + line + " 480,150"}
-                  fill="currentColor"
-                  opacity=".06"
-                />
-                <polyline
-                  points={line}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d={`M${points[cursor][0]} 0v150`}
-                  stroke="currentColor"
-                  opacity=".55"
-                />
-                <circle
-                  cx={points[cursor][0]}
-                  cy={points[cursor][1]}
-                  r="5"
-                  fill="currentColor"
-                />
-              </svg>
-              <div className="nl-row">
-                {[30, 20, 10, 0].map((t) => (
-                  <span key={t}>{clock(minute - t)}</span>
-                ))}
-              </div>
-            </div>
-            <p>Alert limits · 30 ms latency or 1% packet loss</p>
-          </section>
-        </div>
-        <section className="nl-play">
-          <button
-            className="nl-action"
-            onClick={() => {
-              if (minute === end) seek(onset);
-              setPlaying(!playing);
-            }}
-          >
-            {playing ? "Pause" : minute === end ? "Replay" : "Play"}
-          </button>
-          <span>09:30</span>
-          <input
-            type="range"
-            min={onset}
-            max={end}
-            value={minute}
-            aria-label="Replay minute"
-            aria-valuetext={clock(minute) + " UTC"}
-            onChange={(e) => seek(+e.target.value)}
-          />
-          <span>10:00</span>
-          <button
-            onClick={() => {
-              seek(onset);
-              acknowledge(null);
-              select(0);
-              setMetric("latency");
-            }}
-          >
-            Restart incident
-          </button>
         </section>
         <section id="incident" className="nl-log">
           <div className="nl-row">
@@ -326,9 +312,9 @@ export default function Monitor() {
           <p role="status">
             {incident
               ? ack === null
-                ? "Inspect Kiruna and acknowledge the alert. Play to watch recovery."
-                : "Acknowledged. Monitoring continues until the link recovers."
-              : "Recovered at 09:46 UTC. All links are within limits."}
+                ? "Kiruna is losing packets."
+                : "Alert acknowledged."
+              : "Recovered at 09:46 UTC."}
           </p>
           {timeline
             .filter(([t]) => t <= minute)
@@ -340,9 +326,9 @@ export default function Monitor() {
               </div>
             ))}
         </section>
-        <p>
-          Fictional network · One simulated minute per second · All times UTC
-        </p>
+
+        <h2>Compare routes</h2>
+        <RouteDrum selected={selected} select={select} minute={minute} />
       </div>
     </main>
   );

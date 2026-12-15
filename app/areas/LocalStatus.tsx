@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { providers } from "../../lib/catalog";
+import { areaSlug, providers } from "../../lib/catalog";
 import { SearchBox } from "../SearchBox";
 import { useNord } from "../Shell";
 
@@ -22,41 +22,41 @@ export default function LocalStatus({ name }: { name: string }) {
   }
   return (
     <main className="wrap dashboard area">
-      <a href={base || "/"} className="back">
-        Sweden overview
-      </a>
-      <h1>Internet outages in {name}</h1>
-      <div className="area-lead">
-        <div aria-live="polite">
-          <h2>
-            {!summary
-              ? "Checking local reports…"
-              : !summary.available
-                ? "Reports unavailable"
-                : total +
-                  " " +
-                  (total === 1 ? "report" : "reports") +
-                  " in 24 hours"}
-          </h2>
-          <p>
-            {!summary?.available
-              ? "Use your provider’s support page to check current service."
-              : locations.length
-                ? "Possible outage reported for " +
-                  locations.join(", ") +
-                  ". Check with your provider for confirmation."
-                : total
-                  ? "No provider has reached the local outage threshold."
-                  : "No one has reported a problem here in the past 24 hours. Local faults may still be unreported."}
-          </p>
-        </div>
-        <div className="tools">
-          <button className="btn ink" onClick={() => show("report", name)}>
-            Report issue
-          </button>
-          <button className="btn blue" onClick={() => show("test")}>
-            Quick check
-          </button>
+      <div className="area-heading">
+        <a href={base || "/"} className="back">
+          Sweden overview
+        </a>
+        <h1>Internet outages in {name}</h1>
+        <div className="area-lead">
+          <div aria-live="polite">
+            <h2>
+              {!summary
+                ? "Checking local reports…"
+                : !summary.available
+                  ? "Reports unavailable"
+                  : total +
+                    " " +
+                    (total === 1 ? "report" : "reports") +
+                    " in 24 hours"}
+            </h2>
+            <p>
+              {!summary?.available
+                ? "Check service with your provider."
+                : locations.length
+                  ? "Possible outage reported for " + locations.join(", ") + "."
+                  : total
+                    ? "No local spike detected."
+                    : "Local faults can go unreported."}
+            </p>
+          </div>
+          <div className="tools">
+            <button className="btn ink" onClick={() => show("report", name)}>
+              Report issue
+            </button>
+            <button className="btn blue" onClick={() => show("test")}>
+              Quick check
+            </button>
+          </div>
         </div>
       </div>
       <table className="provider-table">
@@ -76,7 +76,13 @@ export default function LocalStatus({ name }: { name: string }) {
             return (
               <tr key={p.slug}>
                 <th scope="row">
-                  <a href={base + "/providers/" + p.slug}>{p.name}</a>
+                  <a
+                    href={
+                      base + "/providers/" + p.slug + "?area=" + areaSlug(name)
+                    }
+                  >
+                    {p.name}
+                  </a>
                   {entry?.possible && <strong>Possible outage</strong>}
                 </th>
                 <td>{summary?.available ? (entry?.count ?? 0) : "—"}</td>
@@ -99,7 +105,7 @@ export default function LocalStatus({ name }: { name: string }) {
         </button>
       </div>
       <div className="area-search">
-        <h2>Check another area or provider</h2>
+        <h2>Search elsewhere</h2>
         <SearchBox />
       </div>
     </main>

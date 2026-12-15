@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import "./diagnostics.css";
+import Coast from "./Coast";
+import { X } from "lucide-react";
 
 type Test = "quick" | "full";
 type Reading = { latency?: number; download?: number; upload?: number };
@@ -17,13 +18,14 @@ export default function Diagnostics({ close }: { close: () => void }) {
   const [mode, setMode] = useState<Test>("quick");
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<Reading>({});
+  const [samples, record] = useState<number[]>([]);
   const [status, setStatus] = useState("");
   useEffect(() => () => current.current?.abort(), []);
 
   function cancel() {
     current.current?.abort();
     setRunning(false);
-    setStatus("Test cancelled. You can try again.");
+    setStatus("Test cancelled.");
   }
 
   async function run() {
@@ -34,6 +36,7 @@ export default function Diagnostics({ close }: { close: () => void }) {
     current.current = controller;
     setRunning(true);
     setResult({});
+    record([]);
     setStatus("Connecting…");
     const finish = (message: string) => {
       if (signal.aborted) return;
@@ -59,9 +62,10 @@ export default function Diagnostics({ close }: { close: () => void }) {
           if (signal.aborted) return;
           if (response.status !== 204) throw Error();
           times.push(performance.now() - start);
+          record([...times]);
           setResult({ latency: median(times) });
         }
-        finish("Median round trip to Nordlink across five requests.");
+        finish("Median of five requests.");
         return;
       }
 
@@ -102,7 +106,7 @@ export default function Diagnostics({ close }: { close: () => void }) {
         const final = update();
         finish(
           Object.values(final).every(Number.isFinite)
-            ? "Test complete. Speeds are estimates for this device."
+            ? "Estimated speeds for this device."
             : "Some measurements failed. Try again or use Cloudflare directly.",
         );
       };
@@ -114,9 +118,10 @@ export default function Diagnostics({ close }: { close: () => void }) {
   }
 
   return (
-    <div className="nd-test">
+    <div className={running ? "nd-test running" : "nd-test"}>
+      <Coast />
       <div className="nd-head">
-        <h2>Connection test</h2>
+        <h2>Speed test</h2>
         <button
           aria-label="Close connection test"
           onClick={() => {
@@ -124,7 +129,7 @@ export default function Diagnostics({ close }: { close: () => void }) {
             close();
           }}
         >
-          ×
+          <X size={21} />
         </button>
       </div>
       <div className="nd-options">
@@ -136,6 +141,7 @@ export default function Diagnostics({ close }: { close: () => void }) {
             onClick={() => {
               setMode(key);
               setResult({});
+              record([]);
               setStatus("");
             }}
           >
@@ -145,8 +151,8 @@ export default function Diagnostics({ close }: { close: () => void }) {
       </div>
       <p>
         {mode === "quick"
-          ? "Check response time with five small requests to Nordlink. Lower latency means a faster response."
-          : "Measure latency, download and upload using up to 56 MB of test data plus overhead. Cloudflare collects results for aggregate analysis. Nordlink does not save your results."}
+          ? "Five requests to Nordlink. Lower is faster."
+          : "Up to 56 MB plus overhead. Cloudflare collects results for analysis. Nordlink stores none."}
       </p>
       <dl>
         {(["latency", "download", "upload"] as const)
@@ -166,6 +172,20 @@ export default function Diagnostics({ close }: { close: () => void }) {
             );
           })}
       </dl>
+      {mode === "quick" && samples.length > 0 && (
+        <div className="pings" aria-label="Round trips in milliseconds">
+          {samples.map((v, i) => (
+            <div key={i}>
+              <i
+                style={{
+                  height: Math.max(2, (30 * v) / Math.max(...samples)) + "px",
+                }}
+              />
+              {v.toFixed(1)}
+            </div>
+          ))}
+        </div>
+      )}
       <p role="status">{status}</p>
       {running ? (
         <button className="nd-go" onClick={cancel}>
@@ -186,7 +206,7 @@ export default function Diagnostics({ close }: { close: () => void }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open Cloudflare Speed Test
+          Test on Cloudflare
         </a>
       )}
     </div>

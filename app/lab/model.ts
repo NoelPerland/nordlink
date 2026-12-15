@@ -1,11 +1,19 @@
-// Fictional spokes and capacity in Gbit/s. Coordinates belong to the schematic.
+// Illustrative links. Atlas coordinates and label anchors use the dashboard projection.
 export const routes = [
-  { name: "Kiruna", x: 352, y: 58, capacity: 40, base: 22 },
-  { name: "Västerås", x: 193, y: 104, capacity: 20, base: 8 },
-  { name: "Örebro", x: 76, y: 170, capacity: 20, base: 10 },
-  { name: "Nyköping", x: 251, y: 247, capacity: 10, base: 6 },
-  { name: "Linköping", x: 104, y: 305, capacity: 20, base: 12 },
-  { name: "Visby", x: 465, y: 302, capacity: 10, base: 14 },
+  { name: "Kiruna", x: 397, y: 71, lx: 485, ly: 71, capacity: 40, base: 22 },
+  { name: "Västerås", x: 344, y: 349, lx: 460, ly: 310, capacity: 20, base: 8 },
+  { name: "Örebro", x: 333, y: 352, lx: 209, ly: 309, capacity: 20, base: 10 },
+  { name: "Nyköping", x: 350, y: 371, lx: 479, ly: 366, capacity: 10, base: 6 },
+  {
+    name: "Linköping",
+    x: 329,
+    y: 381,
+    lx: 191,
+    ly: 376,
+    capacity: 20,
+    base: 12,
+  },
+  { name: "Visby", x: 369, y: 402, lx: 467, ly: 423, capacity: 10, base: 14 },
 ];
 
 export const onset = 30;

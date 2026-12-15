@@ -31,8 +31,10 @@ try {
   const reset = page.getByRole("button", { name: "Reset map" });
   await page.mouse.wheel(0, -100);
   await reset.waitFor({ timeout: 4000 });
+  await page.waitForTimeout(240);
+  assert.equal(await reset.innerText(), "1.35×");
   for (const d of [-10, -30, -90, 15]) await page.mouse.wheel(0, d);
-  await page.waitForTimeout(170);
+  await page.waitForTimeout(250);
   const end = await point();
   assert.ok(
     Math.hypot(start[0] - end[0], start[1] - end[1]) < 0.1,

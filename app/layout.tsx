@@ -6,6 +6,7 @@ import "./style.css";
 import "./motion.css";
 import "./statistics.css";
 import "./atlas.css";
+import "./diagnostics.css";
 export const metadata = {
   metadataBase: new URL(site),
   icons: { icon: "/nordlink-static/icon.svg" },

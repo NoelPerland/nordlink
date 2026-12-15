@@ -22,17 +22,11 @@ export default function FiberInvitation({ base }: { base: string }) {
         </div>
         <div className="story">
           <h2>Fiber Lab</h2>
-          <p>
-            Trace a simulated signal from Malmö in the south to Kiruna in the
-            far north.
-          </p>
+          <p>Follow a signal from Malmö to Kiruna.</p>
         </div>
         <div aria-hidden className="arrival">
           <h2>Kiruna</h2>
-          <p>
-            The link is dropping packets. Inspect the incident and replay the
-            recovery.
-          </p>
+          <p>Packets lost. Replay the recovery.</p>
         </div>
         <div className="flight-nav">
           <a className="lablink" href={base + "/lab"}>

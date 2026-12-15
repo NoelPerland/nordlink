@@ -104,19 +104,37 @@ try {
   await page.getByText("Quick check", { exact: true }).click();
   await page.getByText("Start quick check").click();
   await page.getByText("Test again").waitFor({ timeout: 20000 });
-  console.log(await page.locator("dialog").innerText());
+  assert.equal(await page.locator(".pings i").count(), 5);
   await page.keyboard.press("Escape");
   await page.locator("input[type=text],.search input").first().fill("Telia");
   await page.keyboard.press("Enter");
   await page.waitForURL("**/providers/telia", { timeout: 10000 });
+  await page.locator(".provider-place").selectOption("Kiruna");
+  await page.locator(".mapnote").waitFor();
+  assert.equal(await page.locator(".choose select").inputValue(), "Kiruna");
+  await page.locator(".hero-actions .blue").click();
+  assert.equal(
+    await page.locator("[name=municipality]").inputValue(),
+    "Kiruna",
+  );
+  assert.equal(await page.locator("[name=provider]").inputValue(), "telia");
+  await page.getByLabel("Slow speeds").check();
+  assert.equal(
+    await page.locator("form input[name=issue]:checked").inputValue(),
+    "Slow speeds",
+  );
+  await page.keyboard.press("Escape");
   await page.locator(".lablink").click();
   await page.waitForURL("**/lab", { timeout: 10000 });
   await page.getByRole("button", { name: /Visby/ }).click();
-  assert.equal(await page.locator(".nl-details h2").innerText(), "Visby");
+  assert.equal(
+    await page.locator(".nl-details h2").innerText(),
+    "Malmö to Visby",
+  );
   await page.getByRole("button", { name: "Acknowledge" }).click();
   await page.getByRole("slider").press("End");
   assert.match(await page.getByRole("status").last().innerText(), /Recovered/);
-  await page.getByText("Restart incident").click();
+  await page.getByText("Restart", { exact: true }).click();
   assert(await page.getByRole("button", { name: "Acknowledge" }).isVisible());
   assert.equal(
     new URL(page.url()).pathname,

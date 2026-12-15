@@ -606,3 +606,108 @@
     border-radius: 3px;
   }
 }
+
+.monitor .hero-actions {
+  margin-top: 24px;
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.monitor .hero-actions .link {
+  margin: 0;
+  min-height: 40px;
+  color: var(--blue);
+}
+.monitor .intro .back {
+  letter-spacing: 0;
+  font-size: 14px;
+}
+.monitor .intro:has(.back) h1 {
+  font-size: clamp(40px, 4.35vw, 68px);
+}
+.monitor .hero-actions .search {
+  flex: 1 1 0%;
+}
+.monitor .hero-actions .ink {
+  background: transparent;
+  border: 1px solid #87a7be;
+  color: var(--ink);
+}
+.monitor .hero-actions .ink:hover {
+  background: white;
+}
+.monitor .row[href]:hover {
+  text-decoration: underline;
+}
+
+.area-heading {
+  background: #e9f4f9;
+  box-shadow: 0 0 0 100vmax #e9f4f9;
+  clip-path: inset(0 -100vmax);
+  padding-block: clamp(28px, 4vw, 60px);
+}
+.area.wrap {
+  padding-top: 0;
+}
+.area .tools .ink {
+  background: var(--blue);
+}
+.area .tools .blue {
+  background: transparent;
+  border: 1px solid #87a7be;
+  color: var(--ink);
+}
+.monitor .provider-place {
+  display: block;
+  min-width: 220px;
+  max-width: 100%;
+  margin-bottom: 16px;
+  border: 1px solid #9bb3c4;
+  background: white;
+  padding: 11px 14px;
+  border-radius: 4px;
+}
+.provider-review {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 6%;
+  border-top: 0;
+}
+.provider-review tr[aria-current="page"] {
+  background: #e9f4f9;
+}
+.provider-review tr[aria-current="page"] th {
+  font-weight: 620;
+  padding-left: 9px;
+}
+.provider-review td {
+  padding-right: 7px;
+}
+.provider-review .row {
+  width: 100%;
+  justify-content: space-between;
+}
+@media (max-width: 880px) {
+  .provider-review {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .monitor .intro:has(.back) h1 {
+    font-size: clamp(34px, 10vw, 48px);
+  }
+  .monitor .hero-actions {
+    column-gap: 9px;
+  }
+}
+@media (max-width: 370px) {
+  .bar {
+    gap: 7px;
+  }
+  .bar .btn {
+    white-space: nowrap;
+    padding-inline: 8px;
+  }
+  .bar .btn svg {
+    display: none;
+  }
+}
