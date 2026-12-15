@@ -246,7 +246,15 @@ export default function Shell({ children }: { children: React.ReactNode }) {
                         CC BY-NC 4.0
                       </a>
                       ). Nordlink filters events for Sweden and summarizes their
-                      timing. Small local faults may be missing.
+                      timing. IODA alerts are early signals and can occur
+                      without an outage.
+                    </p>
+                    <p>
+                      <a href="https://atlas.ripe.net/">RIPE Atlas</a> counts
+                      connected public monitoring devices. Nearby counts use
+                      approximate locations within 25 km of each city centre.
+                      They cannot establish household service or rule out an
+                      outage.
                     </p>
                     <p>
                       <a href="https://stat.ripe.net/">RIPEstat</a> measures

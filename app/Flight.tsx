@@ -16,19 +16,19 @@ export default function FiberInvitation({ base }: { base: string }) {
       <div className="flight">
         <canvas aria-hidden ref={ref} />
         <div className="waypoints">
-          <span>Stockholm</span>
+          <span>Smygehuk</span>
           <i />
-          <span>Uppsala</span>
+          <span>Treriksröset</span>
         </div>
         <div className="story">
           <h2>Fiber Lab</h2>
           <p>
-            Follow a simulated signal from Stockholm to Uppsala. Find out where
-            packets go missing.
+            Trace a simulated signal from Smygehuk, Sweden’s southern tip, to
+            Treriksröset in the far north.
           </p>
         </div>
         <div aria-hidden className="arrival">
-          <h2>Uppsala</h2>
+          <h2>Treriksröset</h2>
           <p>
             The link is dropping packets. Inspect the incident and replay the
             recovery.

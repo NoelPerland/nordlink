@@ -1,6 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseRadar, parseIoda, parseRouting } from "../lib/network";
+import {
+  parseAtlas,
+  fresh,
+  incidents,
+  parseRadar,
+  parseIoda,
+  parseRouting,
+} from "../lib/network";
 
 test("routing uses observed ASNs, preserves gaps and ignores missing samples", () => {
   const stats = [620, -1, 633].map((asns_ris, i) => ({
@@ -76,4 +83,59 @@ test("daily prefix series preserve fractions, zeros and unavailable readings", (
   assert.equal(days[1].ipv4, 0);
   assert.equal(days[1].ipv6, undefined);
   assert.equal(days[1].value, 638.5);
+});
+
+test("refresh overdue events, fall back on failure and preserve the original source time", async () => {
+  const now = Date.now();
+  const old = {
+    radarSource: "IODA" as const,
+    events: [],
+    radarAt: new Date(now - 300000).toISOString(),
+  };
+  const next = { ...old, radarAt: new Date(now).toISOString() };
+  const fail = async () => {
+    throw Error("offline");
+  };
+  assert.equal(fresh(old.radarAt, now), false);
+  assert.equal(fresh(old.radarAt, now - 1), true);
+  assert.equal(
+    await incidents(
+      async () => old,
+      async () => next,
+      false,
+    ),
+    next,
+  );
+  assert.equal(
+    await incidents(
+      async (source) => (source === "IODA" ? next : fail()),
+      fail,
+      true,
+    ),
+    next,
+  );
+  assert.equal(await incidents(async () => old, fail, false), old);
+  assert.equal(await incidents(fail, fail, true), null);
+});
+test("public probes are aggregated by distance and partial snapshots rejected", () => {
+  const probe = {
+    id: 1,
+    country_code: "SE",
+    is_public: true,
+    status: { id: 1 },
+    geometry: { type: "Point", coordinates: [18.03, 59.31] },
+  };
+  const page = {
+    count: 2,
+    next: null,
+    results: [probe, { ...probe, id: 2, geometry: null }],
+  };
+  const result = parseAtlas(page);
+  assert.equal(result.connected, 2);
+  assert.equal(result.nearby.Stockholm, 1);
+  assert.equal(result.nearby.Kiruna, 0);
+  assert.throws(() => parseAtlas({ ...page, next: "more" }));
+  assert.throws(() => parseAtlas({ ...page, count: 3 }));
+  assert.throws(() => parseAtlas({ ...page, results: [probe, probe] }));
+  assert.throws(() => parseAtlas({ ...page, count: 0, results: [] }));
 });

@@ -47,9 +47,9 @@ export default function Monitor() {
   const cursor = hover ?? 30;
   const timeline = [
     [0, "All six links within limits"],
-    [onset, "Uppsala exceeded the 1% loss limit"],
+    [onset, "Treriksröset exceeded the 1% loss limit"],
     ...(ack === null ? [] : [[ack, "Alert acknowledged"]]),
-    [recovery, "Uppsala returned to normal"],
+    [recovery, "Treriksröset returned to normal"],
   ] as [number, string][];
 
   return (
@@ -57,15 +57,14 @@ export default function Monitor() {
       <div className="nl-wrap">
         <div className="nl-title">
           <div>
-            <h1>
-              Stockholm Fiber Lab
-            </h1>
+            <h1>Sweden Fiber Lab</h1>
           </div>
           <div className="nl-tag">Simulated data · {clock(minute)} UTC</div>
         </div>
         <p className="nl-lead">
-          Uppsala started losing packets at 09:30 UTC. Select a link to compare
-          its latency, then replay the incident to see when it recovered.
+          The simulated link from Smygehuk to Treriksröset started losing
+          packets at 09:30 UTC. Select a link to compare its latency, then
+          replay the incident to see when it recovered.
         </p>
         <RouteDrum selected={selected} select={select} minute={minute} />
         <section className="nl-stats" aria-label="Network totals">
@@ -105,7 +104,7 @@ export default function Monitor() {
           <section className="nl-map">
             <div className="nl-row">
               <h2>Fiber topology</h2>
-              <span>Stockholm hub</span>
+              <span>Smygehuk hub</span>
             </div>
             <div className="nl-network">
               <svg viewBox="0 0 600 360" aria-hidden="true">
@@ -174,7 +173,7 @@ export default function Monitor() {
                   {name}
                 </button>
               ))}
-              <b>Stockholm</b>
+              <b>Smygehuk</b>
             </div>
             <div className="nl-key">
               <span>● Healthy</span>
@@ -327,7 +326,7 @@ export default function Monitor() {
           <p role="status">
             {incident
               ? ack === null
-                ? "Inspect Uppsala and acknowledge the alert. Play to watch recovery."
+                ? "Inspect Treriksröset and acknowledge the alert. Play to watch recovery."
                 : "Acknowledged. Monitoring continues until the link recovers."
               : "Recovered at 09:46 UTC. All links are within limits."}
           </p>

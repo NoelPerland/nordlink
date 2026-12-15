@@ -9,6 +9,8 @@ type Event = {
 };
 export type Network = {
   events: Event[];
+  atlas: Atlas | null;
+  alerts: Alerts | null;
   routing: { date: string; value: number; ipv4?: number; ipv6?: number }[];
   radarSource: "Cloudflare Radar" | "IODA";
   radarAt: string | null;
@@ -119,7 +121,7 @@ export function parseIoda(raw: unknown): Event[] {
 async function getJSON(url: string, token?: string) {
   const response = await fetch(url, {
     cache: "no-store",
-    signal: AbortSignal.timeout(6500),
+    signal: AbortSignal.timeout(8000),
     headers: token ? { Authorization: "Bearer " + token } : undefined,
   });
   if (!response.ok)
@@ -162,5 +164,133 @@ export async function fetchEvents(source: Network["radarSource"]) {
               until,
           ),
         );
-  return { events, radarAt: new Date().toISOString() };
+  return {
+    events,
+    radarSource: source,
+    radarAt: new Date(until * 1000).toISOString(),
+  };
+}
+
+export const fresh = (at?: string | null, now = Date.now()) =>
+  !!at && Date.parse(at) <= now && now - Date.parse(at) < 300000;
+
+type Reading = Awaited<ReturnType<typeof fetchEvents>>;
+export async function incidents(
+  cached: (source: Network["radarSource"]) => Promise<Reading>,
+  refresh: typeof fetchEvents,
+  radar: boolean,
+) {
+  let last: Reading | null = null;
+  const sources: Network["radarSource"][] = radar
+    ? ["Cloudflare Radar", "IODA"]
+    : ["IODA"];
+  for (const source of sources) {
+    const sample = await cached(source).catch(() => null);
+    if (sample && fresh(sample.radarAt)) return sample;
+    if (sample && (!last || sample.radarAt > last.radarAt)) last = sample;
+    // A cold miss already attempted the upstream. Only force a refresh
+    // when Next served an expired snapshot during revalidation.
+    if (sample) {
+      const current = await refresh(source).catch(() => null);
+      if (current && fresh(current.radarAt)) return current;
+    }
+  }
+  return last;
+}
+
+type Alerts = { at: string; signals: number };
+export async function fetchAlerts(): Promise<Alerts> {
+  const end = Math.floor(Date.now() / 1000);
+  const raw = await getJSON(
+    "https://api.ioda.inetintel.cc.gatech.edu/v2/outages/alerts?entityType=country&entityCode=SE&from=" +
+      (end - 3600) +
+      "&until=" +
+      end,
+  );
+  const { data } = z
+    .object({
+      type: z.literal("outages.alerts"),
+      error: z.null(),
+      data: z.array(
+        z.object({
+          entity: z.object({
+            type: z.literal("country"),
+            code: z.literal("SE"),
+          }),
+          time: z.number().int(),
+        }),
+      ),
+    })
+    .parse(raw);
+  return {
+    at: new Date(end * 1000).toISOString(),
+    signals: data.filter((a) => a.time >= end - 3600 && a.time <= end).length,
+  };
+}
+
+// WGS84 city centres, independent of the atlas illustration.
+const centres: Record<string, [number, number]> = {
+  Stockholm: [59.33, 18.07],
+  Uppsala: [59.86, 17.64],
+  Göteborg: [57.71, 11.97],
+  Malmö: [55.61, 13],
+  Luleå: [65.58, 22.15],
+  Umeå: [63.83, 20.26],
+  Kiruna: [67.86, 20.23],
+  Sundsvall: [62.39, 17.31],
+  Östersund: [63.18, 14.64],
+  Karlstad: [59.38, 13.5],
+  Linköping: [58.41, 15.62],
+  Visby: [57.64, 18.3],
+};
+type Atlas = { at: string; connected: number; nearby: Record<string, number> };
+export function parseAtlas(raw: unknown) {
+  const { count, results } = z
+    .object({
+      count: z.number().int().positive(),
+      next: z.null(),
+      results: z.array(
+        z.object({
+          id: z.number().int(),
+          country_code: z.literal("SE"),
+          is_public: z.literal(true),
+          status: z.object({ id: z.literal(1) }),
+          geometry: z
+            .object({
+              type: z.literal("Point"),
+              coordinates: z.tuple([z.number(), z.number()]),
+            })
+            .nullable(),
+        }),
+      ),
+    })
+    .parse(raw);
+  if (
+    new Set(results.map((r) => r.id)).size !== count ||
+    results.length !== count
+  )
+    throw Error("Incomplete Swedish probe data");
+  const nearby: Record<string, number> = {};
+  const rad = Math.PI / 180;
+  for (const [city, [lat, lon]] of Object.entries(centres)) {
+    nearby[city] = results.filter(({ geometry }) => {
+      if (!geometry) return false;
+      const [x, y] = geometry.coordinates;
+      const h =
+        Math.sin(((y - lat) * rad) / 2) ** 2 +
+        Math.cos(lat * rad) *
+          Math.cos(y * rad) *
+          Math.sin(((x - lon) * rad) / 2) ** 2;
+      return 12742 * Math.asin(Math.sqrt(h)) <= 25;
+    }).length;
+  }
+  return { connected: count, nearby };
+}
+
+export async function fetchAtlas(): Promise<Atlas> {
+  const at = new Date().toISOString();
+  const raw = await getJSON(
+    "https://atlas.ripe.net/api/v2/probes/?country_code=SE&status=1&is_public=true&page_size=500",
+  );
+  return { at, ...parseAtlas(raw) };
 }

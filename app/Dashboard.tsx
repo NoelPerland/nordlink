@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Search, Plus, Minus, X, MapPin } from "lucide-react";
 import type { Network } from "../lib/network";
 import type { Summary } from "../lib/reports";
@@ -35,11 +35,30 @@ const date = (s: string) =>
     hour: "2-digit",
     minute: "2-digit",
   });
-function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
+const levels = [1, 1.5, 2.25, 3.5, 5, 8];
+function MapView({
+  rows,
+  slug,
+  atlas,
+}: {
+  rows: Rows;
+  slug?: string;
+  atlas?: Network["atlas"];
+}) {
+  const [offset, move] = useState([0, 0]);
+  const drag = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    start: number[];
+    moved: boolean;
+  } | null>(null);
+  const [dragging, setDragging] = useState(false);
   const { show, summary } = useNord();
   const [selected, setCity] = useState(""),
     [zoom, setZoom] = useState(1);
   function pick(name: string) {
+    move([0, 0]);
     setCity(name);
     setZoom(name ? Math.max(1.5, zoom) : 1);
   }
@@ -47,10 +66,67 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
   const local = rows.filter((r) => r.municipality === selected);
   const x = selectedCity?.[1] ?? 345,
     y = selectedCity?.[2] ?? 246;
+  function bounds(dx: number, dy: number, z: number) {
+    const limit = (v: number, lo: number, hi: number) =>
+      Math.max(lo, Math.min(v, hi));
+    return [
+      limit(dx, (x - 480) * z, (x - 215) * z),
+      limit(dy, (y - 480) * z, (y - 45) * z),
+    ];
+  }
+  function changeZoom(step: number) {
+    const z = levels[levels.indexOf(zoom) + step];
+    if (!z || z === 1) return pick("");
+    move(bounds((offset[0] * z) / zoom, (offset[1] * z) / zoom, z));
+    setZoom(z);
+  }
   return (
     <section className="map" aria-label="Swedish municipality reports">
       <svg
         className="geo"
+        style={
+          zoom > 1
+            ? {
+                touchAction: "none",
+                cursor: dragging ? "grabbing" : "grab",
+                userSelect: "none",
+              }
+            : undefined
+        }
+        onPointerDown={(e) => {
+          if (zoom === 1 || e.button !== 0 || !e.isPrimary) return;
+          drag.current = {
+            id: e.pointerId,
+            x: e.clientX,
+            y: e.clientY,
+            start: offset,
+            moved: false,
+          };
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d || d.id !== e.pointerId || !e.buttons) return;
+          const dx = e.clientX - d.x,
+            dy = e.clientY - d.y;
+          if (!d.moved && Math.hypot(dx, dy) < 5) return;
+          d.moved = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setDragging(true);
+          const scale = e.currentTarget.getScreenCTM()?.a || 1;
+          move(bounds(d.start[0] + dx / scale, d.start[1] + dy / scale, zoom));
+        }}
+        onPointerUp={() => {
+          drag.current = null;
+          setDragging(false);
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+          setDragging(false);
+        }}
+        onPointerLeave={() => {
+          if (!drag.current?.moved) drag.current = null;
+        }}
+
         viewBox="0 0 680 500"
         preserveAspectRatio="xMidYMid slice"
         role="img"
@@ -59,11 +135,12 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
         <g
           className="atlas-layer"
           style={{
+            transition: dragging ? "none" : undefined,
             transform:
               "translate(" +
-              (340 - x * zoom) +
+              (340 + offset[0] - x * zoom) +
               "px," +
-              ((selected ? 175 : 231) - y * zoom) +
+              ((selected ? 175 : 231) + offset[1] - y * zoom) +
               "px) scale(" +
               zoom +
               ")",
@@ -77,7 +154,10 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
             height="835"
           />
           <AtlasLens />
-          <g className="countries">
+          <g
+            className="countries"
+            visibility={zoom > 1.5 ? "hidden" : "visible"}
+          >
             <text x="146" y="221">
               NORWAY
             </text>
@@ -88,7 +168,12 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
               DENMARK
             </text>
           </g>
-          <text x="467" y="399" className="sea">
+          <text
+            x="467"
+            y="399"
+            className="sea"
+            visibility={zoom > 1.5 ? "hidden" : "visible"}
+          >
             Baltic Sea
           </text>
           {cities.map(([name, cx, cy]) => {
@@ -103,7 +188,7 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
                   " " +
                   cy +
                   ") scale(" +
-                  1 / Math.sqrt(zoom) +
+                  Math.min(1.25, Math.sqrt(zoom)) / zoom +
                   ")"
                 }
                 className={selected === name ? "pin chosen" : "pin"}
@@ -172,20 +257,23 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
       <div className="zoom">
         <button
           aria-label="Zoom in"
-          disabled={zoom >= 1.8}
-          onClick={() => setZoom(1.8)}
+          disabled={zoom === levels.at(-1)}
+          onClick={() => changeZoom(1)}
         >
           <Plus size={18} />
         </button>
         <button
           aria-label="Zoom out"
           disabled={zoom === 1}
-          onClick={() => {
-            pick("");
-          }}
+          onClick={() => changeZoom(-1)}
         >
           <Minus size={18} />
         </button>
+        {zoom > 1 && (
+          <button aria-label="Reset map" onClick={() => pick("")}>
+            {zoom}×
+          </button>
+        )}
       </div>
       <label className="choose">
         <MapPin size={16} />
@@ -214,6 +302,12 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
                 : "Checking reports…"}
             {local.some((r) => r.possible) ? " · Possible outage" : ""}
           </div>
+          {atlas && (
+            <div>
+              {atlas.nearby[selected]} connected public{" "}
+              {atlas.nearby[selected] === 1 ? "probe" : "probes"} within 25 km
+            </div>
+          )}
           {!slug &&
             local.map((r) => (
               <div key={r.provider}>
@@ -446,13 +540,34 @@ export default function Dashboard({ slug }: { slug?: string }) {
     [expanded, expand] = useState(false);
   useEffect(() => {
     let alive = true;
+    let busy = false;
     async function load() {
-      if (document.hidden) return;
+      if (document.hidden || busy) return;
+      busy = true;
+      update((old) =>
+        old
+          ? {
+              ...old,
+              radarStale:
+                old.radarStale ||
+                !old.radarAt ||
+                Date.now() - Date.parse(old.radarAt) >= 300000,
+              atlas:
+                old.atlas && Date.now() - Date.parse(old.atlas.at) < 300000
+                  ? old.atlas
+                  : null,
+              alerts:
+                old.alerts && Date.now() - Date.parse(old.alerts.at) < 300000
+                  ? old.alerts
+                  : null,
+            }
+          : old,
+      );
       try {
         const r = await fetch(
           (location.pathname.startsWith("/nordlink") ? "/nordlink" : "") +
             "/api/network",
-          { signal: AbortSignal.timeout(14500) },
+          { signal: AbortSignal.timeout(19500) },
         );
         if (!r.ok) throw Error();
         const n = await r.json();
@@ -460,8 +575,18 @@ export default function Dashboard({ slug }: { slug?: string }) {
       } catch {
         if (alive)
           update((old) =>
-            old ? { ...old, radarStale: true, ripeStale: true } : null,
+            old
+              ? {
+                  ...old,
+                  atlas: null,
+                  alerts: null,
+                  radarStale: true,
+                  ripeStale: true,
+                }
+              : null,
           );
+      } finally {
+        busy = false;
       }
     }
     load();
@@ -501,6 +626,9 @@ export default function Dashboard({ slug }: { slug?: string }) {
   ).length;
   const flagged = rows.some((r) => r.possible);
   const latest = net?.routing.at(-1);
+  const backup = net?.atlas
+    ? net.atlas.connected + " Swedish probes connected"
+    : null;
   const status = flagged
     ? "Possible local outage"
     : p
@@ -512,12 +640,18 @@ export default function Dashboard({ slug }: { slug?: string }) {
       : net === undefined
         ? "Checking national signals…"
         : !net?.radarAt
-          ? "National data unavailable"
+          ? net?.alerts?.signals
+            ? "Recent network alerts in Sweden"
+            : (backup ?? "National data unavailable")
           : net.radarStale
-            ? "National data delayed"
+            ? net.alerts?.signals
+              ? "Recent network alerts in Sweden"
+              : (backup ?? "National data delayed")
             : active
               ? "Possible national disruption"
-              : "No nationwide outage detected";
+              : net.alerts?.signals
+                ? "Recent network alerts in Sweden"
+                : "No nationwide outage detected";
   return (
     <main className="wrap dashboard">
       <section className="hero">
@@ -542,12 +676,21 @@ export default function Dashboard({ slug }: { slug?: string }) {
           </div>
           {!p && (
             <p className="timestamp">
-              {net?.radarAt
-                ? net.radarSource +
-                  " last checked " +
-                  date(net.radarAt) +
-                  " Stockholm time"
-                : "National data may miss local problems."}
+              {net?.radarStale && net.alerts?.signals
+                ? "IODA alerts · " +
+                  date(net.alerts.at) +
+                  " · Incident history unavailable"
+                : backup && net?.radarStale && net.atlas
+                  ? "RIPE Atlas · " +
+                    date(net.atlas.at) +
+                    " · Incident feed " +
+                    (net.radarAt ? "delayed" : "unavailable")
+                  : net?.radarAt
+                    ? net.radarSource +
+                      " last checked " +
+                      date(net.radarAt) +
+                      " Stockholm time"
+                    : "National data may miss local problems."}
             </p>
           )}
           <dl className="summary-stats">
@@ -596,7 +739,7 @@ export default function Dashboard({ slug }: { slug?: string }) {
             </button>
           </div>
         </div>
-        <MapView rows={rows} slug={slug} />
+        <MapView rows={rows} slug={slug} atlas={net?.atlas} />
       </section>
 
       <section className="block reveal" id="statistics">
@@ -695,6 +838,20 @@ export default function Dashboard({ slug }: { slug?: string }) {
             Explore the past seven days. Select a date to check for widespread
             disruptions across Sweden.
           </p>
+          {net?.atlas && (
+            <p>
+              <strong>{net.atlas.connected} public probes connected</strong>{" "}
+              across Sweden. RIPE Atlas · {date(net.atlas.at)} Stockholm time.
+              Probe counts alone cannot rule out an outage.
+            </p>
+          )}
+          {net?.alerts && (
+            <p>
+              IODA recorded {net.alerts.signals} national{" "}
+              {net.alerts.signals === 1 ? "alert" : "alerts"} in the hour ending{" "}
+              {date(net.alerts.at)}. Multiple alerts can relate to one incident.
+            </p>
+          )}
           {net?.radarAt ? (
             <Week network={net} />
           ) : (

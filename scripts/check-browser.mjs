@@ -49,7 +49,7 @@ try {
   assert.equal(await menu.getAttribute("aria-expanded"), "false");
   assert(await menu.evaluate((el) => el === document.activeElement));
   await menu.click();
-  await page.locator(".timestamp").click({timeout:4000});
+  await page.locator(".timestamp").click({ timeout: 4000 });
   assert.equal(await menu.getAttribute("aria-expanded"), "false");
   const search = page.getByRole("textbox", { name: "Find a provider" });
   await search.focus();
@@ -75,6 +75,25 @@ try {
     assert.equal(await slider.inputValue(), "0");
     await slider.press("End");
   }
+  const zoomIn = page.getByRole("button", { name: "Zoom in", exact: true });
+  for (let i = 0; i < 5; i++) await zoomIn.click();
+  assert.ok(await zoomIn.isDisabled());
+  const reset = page.getByRole("button", { name: "Reset map" });
+  assert.equal(await reset.innerText(), "8×");
+  await page.waitForTimeout(600);
+  const map = page.locator(".geo");
+  const box = await map.boundingBox();
+  const layer = page.locator(".atlas-layer");
+  const before = await layer.getAttribute("style");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, {
+    steps: 5,
+  });
+  await page.mouse.up();
+  assert.notEqual(await layer.getAttribute("style"), before);
+  await reset.click();
+  await page.waitForTimeout(600);
   await page.locator(".pin").first().click();
   await page.locator(".mapnote .link").click();
   assert.equal(

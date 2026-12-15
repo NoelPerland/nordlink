@@ -278,7 +278,7 @@ html[data-still] *::after {
   color: #fffbef;
 }
 .front strong {
-  font-size: clamp(38px, 3.5vw, 52px);
+  font-size: clamp(28px, 3.2vw, 42px);
   font-weight: 550;
   line-height: 1.1;
   letter-spacing: -0.035em;
@@ -465,7 +465,7 @@ html[data-still] .trace-link {
     padding: 18px;
   }
   .front strong {
-    font-size: clamp(32px, 8.5vw, 44px);
+    font-size: clamp(24px, 7.5vw, 36px);
   }
   .endpoint {
     font-size: 12px;
@@ -543,4 +543,17 @@ html[data-still] .trace-link {
   .trace-link {
     display: none;
   }
+}
+
+.dashboard .flight .arrival h2 {
+  font-size: clamp(30px, min(5.5vw, 8svh), 78px);
+}
+@media (max-width: 720px) {
+  .dashboard .flight .arrival h2 {
+    font-size: 11vw;
+  }
+}
+.zoom button[aria-label="Reset map"] {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
 }
