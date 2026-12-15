@@ -1,9 +1,10 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
-import { Search, Plus, Minus, X, MapPin } from "lucide-react";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
+import { SearchBox } from "./SearchBox";
+import { Plus, Minus, X, MapPin } from "lucide-react";
 import type { Network } from "../lib/network";
 import type { Summary } from "../lib/reports";
-import { providers } from "../lib/catalog";
+import { providers, areaSlug } from "../lib/catalog";
 import { Week } from "./Signals";
 import { AtlasLens } from "./Motion";
 import FiberInvitation from "./Flight";
@@ -54,10 +55,13 @@ function MapView({
     moved: boolean;
   } | null>(null);
   const [dragging, setDragging] = useState(false);
-  const { show, summary } = useNord();
+  const { show, summary, base } = useNord();
   const [selected, setCity] = useState(""),
     [zoom, setZoom] = useState(1);
+  const svg = useRef<SVGSVGElement>(null);
+  const [wheeling, wheelMode] = useState(false);
   function pick(name: string) {
+    wheelMode(false);
     move([0, 0]);
     setCity(name);
     setZoom(name ? Math.max(1.5, zoom) : 1);
@@ -75,14 +79,79 @@ function MapView({
     ];
   }
   function changeZoom(step: number) {
-    const z = levels[levels.indexOf(zoom) + step];
+    wheelMode(false);
+    const z =
+      step > 0
+        ? levels.find((v) => v > zoom)
+        : levels.findLast((v) => v < zoom);
     if (!z || z === 1) return pick("");
     move(bounds((offset[0] * z) / zoom, (offset[1] * z) / zoom, z));
     setZoom(z);
   }
+  useLayoutEffect(() => {
+    const map = svg.current!;
+    // Keep an unrounded camera for high-frequency trackpad events between paints.
+    let scale = zoom,
+      [dx, dy] = offset;
+    function wheel(event: WheelEvent) {
+      if (
+        drag.current ||
+        !event.deltaY ||
+        event.altKey ||
+        event.metaKey ||
+        event.shiftKey
+      )
+        return;
+      const matrix = map.getScreenCTM();
+      if (!matrix) return;
+      const units =
+        event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? map.clientHeight
+            : 1;
+      const change = Math.max(-160, Math.min(160, event.deltaY * units));
+      const next = Math.max(
+        1,
+        Math.min(
+          8,
+          scale * Math.exp(-change * (event.ctrlKey ? 0.012 : 0.003)),
+        ),
+      );
+      // Resume normal page scrolling at the ends of the zoom range.
+      if (next === scale && !event.ctrlKey) return;
+      event.preventDefault();
+      if (next === scale) return;
+      wheelMode(true);
+      if (next === 1) {
+        scale = 1;
+        dx = dy = 0;
+        move([0, 0]);
+        setCity("");
+        setZoom(1);
+        return;
+      }
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(
+        matrix.inverse(),
+      );
+      const px = point.x - 340,
+        py = point.y - (selected ? 175 : 231);
+      [dx, dy] = bounds(
+        px + ((dx - px) * next) / scale,
+        py + ((dy - py) * next) / scale,
+        next,
+      );
+      scale = next;
+      move([dx, dy]);
+      setZoom(next);
+    }
+    map.addEventListener("wheel", wheel, { passive: false });
+    return () => map.removeEventListener("wheel", wheel);
+  }, [zoom, offset, selected]);
   return (
     <section className="map" aria-label="Swedish municipality reports">
       <svg
+        ref={svg}
         className="geo"
         style={
           zoom > 1
@@ -135,7 +204,7 @@ function MapView({
         <g
           className="atlas-layer"
           style={{
-            transition: dragging ? "none" : undefined,
+            transition: dragging || wheeling ? "none" : undefined,
             transform:
               "translate(" +
               (340 + offset[0] - x * zoom) +
@@ -271,7 +340,7 @@ function MapView({
         </button>
         {zoom > 1 && (
           <button aria-label="Reset map" onClick={() => pick("")}>
-            {zoom}×
+            {Number(zoom.toFixed(2))}×
           </button>
         )}
       </div>
@@ -314,6 +383,9 @@ function MapView({
                 {providers.find((p) => p.slug === r.provider)?.name} · {r.count}
               </div>
             ))}
+          <a className="link" href={base + "/areas/" + areaSlug(selected)}>
+            Compare providers
+          </a>
           <button className="link" onClick={() => show("report", selected)}>
             Report issue
           </button>
@@ -327,74 +399,6 @@ function MapView({
         </div>
       )}
     </section>
-  );
-}
-function SearchBox() {
-  const { base } = useNord();
-  const [term, type] = useState(""),
-    [open, set] = useState(false);
-  const matches = providers.filter((p) =>
-    p.name.toLowerCase().includes(term.trim().toLowerCase()),
-  );
-  return (
-    <form
-      className="search"
-      role="search"
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) set(false);
-      }}
-      onKeyDown={(e) => {
-        const input = e.currentTarget.querySelector("input");
-        if (e.key === "Escape") {
-          input?.focus();
-          set(false);
-          return;
-        }
-        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-        e.preventDefault();
-        if (!open) {
-          set(true);
-          return;
-        }
-        const links = Array.from(e.currentTarget.querySelectorAll("a"));
-        const index = links.findIndex((link) => link === e.target);
-        if (e.key === "ArrowDown") (links[index + 1] ?? input)?.focus();
-        else if (index === 0) input?.focus();
-        else links.at(index < 0 ? -1 : index - 1)?.focus();
-      }}
-      onSubmit={(e) => {
-        e.preventDefault();
-        if (matches.length === 1)
-          location.href = base + "/providers/" + matches[0].slug;
-        else set(true);
-      }}
-    >
-      <Search size={22} />
-      <input
-        aria-label="Find a provider"
-        autoComplete="off"
-        placeholder="Find your provider"
-        value={term}
-        onFocus={() => set(true)}
-        onChange={(e) => {
-          type(e.target.value);
-          set(true);
-        }}
-      />
-      {open && (
-        <div className="matches">
-          {matches.length ? (
-            matches.map((p) => (
-              <a key={p.slug} href={base + "/providers/" + p.slug}>
-                {p.name}
-              </a>
-            ))
-          ) : (
-            <p role="status">No match. Try Telia or Tele2.</p>
-          )}
-        </div>
-      )}
-    </form>
   );
 }
 function Chart({ data, unit }: { data: Network["routing"]; unit: string }) {

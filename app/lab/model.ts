@@ -1,6 +1,6 @@
 // Fictional spokes and capacity in Gbit/s. Coordinates belong to the schematic.
 export const routes = [
-  { name: "Treriksröset", x: 352, y: 58, capacity: 40, base: 22 },
+  { name: "Kiruna", x: 352, y: 58, capacity: 40, base: 22 },
   { name: "Västerås", x: 193, y: 104, capacity: 20, base: 8 },
   { name: "Örebro", x: 76, y: 170, capacity: 20, base: 10 },
   { name: "Nyköping", x: 251, y: 247, capacity: 10, base: 6 },

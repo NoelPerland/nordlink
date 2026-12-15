@@ -80,7 +80,7 @@ async function check(width, reduce) {
       await page.locator(".nl-details h2").filter({ hasText: name }).waitFor();
       assert.equal(await current.locator("strong").innerText(), name);
     };
-    await chosen("Treriksröset");
+    await chosen("Kiruna");
     await current.click();
     assert(await current.evaluate((el) => el.classList.contains("flipped")));
     await page.getByRole("button", { name: "Next link" }).click();
@@ -88,7 +88,7 @@ async function check(width, reduce) {
     await page
       .getByRole("button", { name: "Previous link" })
       .press("ArrowLeft");
-    await chosen("Treriksröset");
+    await chosen("Kiruna");
     await page.waitForTimeout(820);
     const b = await current.boundingBox();
     await page.mouse.move(b.x + b.width * 0.75, b.y + 80);

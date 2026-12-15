@@ -47,9 +47,9 @@ export default function Monitor() {
   const cursor = hover ?? 30;
   const timeline = [
     [0, "All six links within limits"],
-    [onset, "Treriksröset exceeded the 1% loss limit"],
+    [onset, "Kiruna exceeded the 1% loss limit"],
     ...(ack === null ? [] : [[ack, "Alert acknowledged"]]),
-    [recovery, "Treriksröset returned to normal"],
+    [recovery, "Kiruna returned to normal"],
   ] as [number, string][];
 
   return (
@@ -62,9 +62,9 @@ export default function Monitor() {
           <div className="nl-tag">Simulated data · {clock(minute)} UTC</div>
         </div>
         <p className="nl-lead">
-          The simulated link from Smygehuk to Treriksröset started losing
-          packets at 09:30 UTC. Select a link to compare its latency, then
-          replay the incident to see when it recovered.
+          The simulated link from Malmö to Kiruna started losing packets at
+          09:30 UTC. Select a link to compare its latency, then replay the
+          incident to see when it recovered.
         </p>
         <RouteDrum selected={selected} select={select} minute={minute} />
         <section className="nl-stats" aria-label="Network totals">
@@ -104,7 +104,7 @@ export default function Monitor() {
           <section className="nl-map">
             <div className="nl-row">
               <h2>Fiber topology</h2>
-              <span>Smygehuk hub</span>
+              <span>Malmö hub</span>
             </div>
             <div className="nl-network">
               <svg viewBox="0 0 600 360" aria-hidden="true">
@@ -173,7 +173,7 @@ export default function Monitor() {
                   {name}
                 </button>
               ))}
-              <b>Smygehuk</b>
+              <b>Malmö</b>
             </div>
             <div className="nl-key">
               <span>● Healthy</span>
@@ -326,7 +326,7 @@ export default function Monitor() {
           <p role="status">
             {incident
               ? ack === null
-                ? "Inspect Treriksröset and acknowledge the alert. Play to watch recovery."
+                ? "Inspect Kiruna and acknowledge the alert. Play to watch recovery."
                 : "Acknowledged. Monitoring continues until the link recovers."
               : "Recovered at 09:46 UTC. All links are within limits."}
           </p>

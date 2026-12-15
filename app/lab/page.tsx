@@ -5,7 +5,7 @@ export const metadata = {
   alternates: { canonical: "/lab" },
   title: "Fiber Lab",
   description:
-    "Explore a simulated fiber incident between Smygehuk and Treriksröset and replay the recovery.",
+    "Explore a simulated fiber incident between Malmö and Kiruna and replay the recovery.",
 };
 
 export default function Lab() {

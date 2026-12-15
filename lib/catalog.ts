@@ -40,3 +40,12 @@ export const providers = [
 ];
 export const site =
   process.env.NEXT_PUBLIC_SITE_URL || "https://nordlink-noel.vercel.app";
+
+export function searchKey(name: string) {
+  return name.trim().toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+}
+// Habo and Håbo are different municipalities.
+export const areaSlug = (name: string) =>
+  name === "Håbo" ? "haabo" : searchKey(name).replaceAll(" ", "-");
+export const findArea = (slug: string) =>
+  municipalities.find((m) => areaSlug(m) === slug);

@@ -9,7 +9,7 @@ import {
 } from "react";
 import { usePathname } from "next/navigation";
 import { Plus, X, Menu, CheckCircle2 } from "lucide-react";
-import { issues, providers, municipalities } from "../lib/catalog";
+import { findArea, issues, providers, municipalities } from "../lib/catalog";
 import type { Summary } from "../lib/reports";
 import { MotionButton } from "./Motion";
 import Diagnostics from "./Diagnostics";
@@ -136,7 +136,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   function show(m: Modal, c = "") {
     if (menu) burger.current?.focus();
     toggle(false);
-    town(c);
+    town(c || findArea(path.split("/areas/")[1]) || "");
     set(m);
   }
   function close() {
@@ -158,7 +158,11 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             onClick={() => toggle(false)}
           >
             <a
-              aria-current={!lab && !provider ? "page" : undefined}
+              aria-current={
+                !lab && !provider && !path.includes("/areas/")
+                  ? "page"
+                  : undefined
+              }
               href={home}
             >
               Overview

@@ -95,7 +95,7 @@ try {
   await reset.click();
   await page.waitForTimeout(600);
   await page.locator(".pin").first().click();
-  await page.locator(".mapnote .link").click();
+  await page.locator(".mapnote button.link").click();
   assert.equal(
     await page.locator("[name=municipality]").inputValue(),
     "Stockholm",

@@ -164,7 +164,7 @@ export default function RouteDrum({ selected, select, minute }: Props) {
                     className={"front" + (reading.degraded ? " fault" : "")}
                   >
                     <span className="endpoint">
-                      <span>From Smygehuk</span>
+                      <span>From Malmö</span>
                       <span>{clock(minute)} UTC</span>
                     </span>
                     <strong>{name}</strong>
