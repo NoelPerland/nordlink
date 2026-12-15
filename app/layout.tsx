@@ -4,6 +4,7 @@ import Shell from "./Shell";
 import "./style.css";
 export const metadata = {
   metadataBase: new URL(site),
+  icons: { icon: "/nordlink-static/icon.svg" },
   title: {
     default: "Nordlink — Internet status in Sweden",
     template: "%s · Nordlink",

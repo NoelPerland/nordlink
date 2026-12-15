@@ -42,7 +42,7 @@ const date = (s: string) =>
     minute: "2-digit",
   });
 function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
-  const { base, show, summary } = useNord();
+  const { show, summary } = useNord();
   const [selected, pick] = useState(""),
     [zoom, setZoom] = useState(1);
   const selectedCity = cities.find((c) => c[0] === selected);
@@ -71,7 +71,7 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
           }}
         >
           <image
-            href={base + "/sweden.svg"}
+            href="/nordlink-static/sweden.svg"
             x="-200"
             y="-150"
             width="1100"
@@ -265,7 +265,7 @@ function Chart({ data }: { data: Network["routing"] }) {
         484,
     y: 119 - (110 * (d.value - low)) / (high - low),
   }));
-  const day = active ?? data.length - 1;
+  const day = Math.min(active ?? data.length - 1, data.length - 1);
   const fmt = (i: number) =>
     new Date(data[i].date).toLocaleDateString("en-GB", {
       month: "short",
@@ -366,11 +366,15 @@ export default function Dashboard({ slug }: { slug?: string }) {
         const n = await r.json();
         if (alive) update(n);
       } catch {
-        if (alive) update(null);
+        if (alive)
+          update((old) =>
+            old ? { ...old, radarStale: true, ripeStale: true } : null,
+          );
       }
     }
     load();
-    const timer = setInterval(load, 300000);
+    // Poll the cached snapshot, including after background revalidation.
+    const timer = setInterval(load, 60000);
     document.addEventListener("visibilitychange", load);
     const observer = new IntersectionObserver((entries) =>
       entries.forEach((e) => {

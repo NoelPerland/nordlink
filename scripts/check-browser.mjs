@@ -10,7 +10,7 @@ const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
 page.on("response", (r) => {
-  if (r.status() >= 400) console.log(r.status(), r.url().slice(0, 120));
+  if (r.status() >= 400) errors.push(r.status() + " " + r.url().slice(0, 120));
 });
 try {
   await page.goto(origin);
@@ -54,7 +54,17 @@ try {
   await page.waitForURL("**/providers/telia", { timeout: 10000 });
   await page.getByText("Lab", { exact: true }).click();
   await page.waitForURL("**/lab", { timeout: 10000 });
-  await page.waitForTimeout(600);
+  await page.getByRole("button", { name: /Visby/ }).click();
+  assert.equal(await page.locator(".nl-details h2").innerText(), "Visby");
+  await page.getByRole("button", { name: "Acknowledge" }).click();
+  await page.getByRole("slider").press("End");
+  assert.match(await page.getByRole("status").last().innerText(), /Recovered/);
+  await page.getByText("Restart incident").click();
+  assert(await page.getByRole("button", { name: "Acknowledge" }).isVisible());
+  assert.equal(
+    new URL(page.url()).pathname,
+    new URL(origin).pathname.replace(/\/$/, "") + "/lab",
+  );
   console.log(await page.title(), page.url());
   assert.equal(errors.length, 0, errors.join(","));
 } finally {

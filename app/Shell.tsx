@@ -48,7 +48,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       ? "/nordlink"
       : "";
     setBase(prefix);
-    if (lab) return;
+    if (location.pathname.endsWith("/lab")) return;
     let disposed = false;
     async function load() {
       if (document.hidden) return;
@@ -88,7 +88,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     dialog.current?.close();
     set(undefined);
   }
-  const home = base + "/";
+  const home = base || "/";
   return (
     <Context.Provider value={{ base, show, summary }}>
       <header className="top">
