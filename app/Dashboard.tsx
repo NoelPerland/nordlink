@@ -17,6 +17,7 @@ import type { Network } from "../lib/network";
 import type { Summary } from "../lib/reports";
 import { providers } from "../lib/catalog";
 import { Week, FiberInvitation } from "./Signals";
+import { historyPositions, nearestReading } from "../lib/history";
 import { useNord } from "./Shell";
 type Rows = Summary["reports"];
 const cities: [string, number, number][] = [
@@ -299,15 +300,9 @@ function Chart({ data }: { data: Network["routing"] }) {
   const values = data.map((d) => d.value),
     low = Math.min(...values) - 1,
     high = Math.max(...values) + 1;
+  const positions = historyPositions(data);
   const points = data.map((d, i) => ({
-    x:
-      8 +
-      ((Date.parse(d.date) - Date.parse(data[0].date)) /
-        Math.max(
-          86400000,
-          Date.parse(data.at(-1)!.date) - Date.parse(data[0].date),
-        )) *
-        484,
+    x: positions[i],
     y: 119 - (110 * (d.value - low)) / (high - low),
   }));
   const day = Math.min(active ?? data.length - 1, data.length - 1);
@@ -322,7 +317,30 @@ function Chart({ data }: { data: Network["routing"] }) {
       <div className="metric">
         {values[day]} <span>networks visible · {fmt(day)}</span>
       </div>
-      <div className="graph">
+      <div
+        className="graph"
+        onPointerDown={(e) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          e.currentTarget
+            .querySelector("input")
+            ?.focus({ preventScroll: true });
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const box = e.currentTarget.getBoundingClientRect();
+          focus(nearestReading(positions, (e.clientX - box.left) / box.width));
+        }}
+        onPointerLeave={(e) => {
+          if (
+            e.pointerType === "mouse" &&
+            !e.currentTarget.matches(":focus-within")
+          )
+            focus(undefined);
+        }}
+        onPointerMove={(e) => {
+          const box = e.currentTarget.getBoundingClientRect();
+          focus(nearestReading(positions, (e.clientX - box.left) / box.width));
+        }}
+      >
         <div aria-hidden className="ticks">
           <span>{high}</span>
           <span>{Number(((high + low) / 2).toFixed(1))}</span>
@@ -360,6 +378,21 @@ function Chart({ data }: { data: Network["routing"] }) {
             fill="none"
             strokeLinejoin="round"
           />
+          {points.map((point, i) => {
+            const isolated = (j: number) =>
+              !data[j] ||
+              Math.abs(Date.parse(data[i].date) - Date.parse(data[j].date)) >
+                1.5 * 86400000;
+            return isolated(i - 1) && isolated(i + 1) ? (
+              <circle
+                key={data[i].date}
+                cx={point.x}
+                cy={point.y}
+                r="3"
+                fill="#2457D6"
+              />
+            ) : null;
+          })}
           <line
             x1={points[day].x}
             x2={points[day].x}
@@ -382,27 +415,6 @@ function Chart({ data }: { data: Network["routing"] }) {
           value={day}
           aria-valuetext={fmt(day) + " " + values[day] + " networks"}
           onChange={(e) => focus(+e.target.value)}
-          onPointerLeave={(e) => {
-            if (
-              e.pointerType === "mouse" &&
-              document.activeElement !== e.currentTarget
-            )
-              focus(undefined);
-          }}
-          onPointerMove={(e) => {
-            const box = e.currentTarget.getBoundingClientRect();
-            focus(
-              Math.max(
-                0,
-                Math.min(
-                  values.length - 1,
-                  Math.round(
-                    ((e.clientX - box.left) / box.width) * (values.length - 1),
-                  ),
-                ),
-              ),
-            );
-          }}
         />
       </div>
       <div className="spread small">

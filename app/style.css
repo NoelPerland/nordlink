@@ -476,6 +476,8 @@ button:disabled {
   font-weight: 420;
 }
 .graph {
+  touch-action: pan-y;
+  cursor: crosshair;
   position: relative;
   height: 136px;
   margin: 12px 0 6px 40px;
@@ -489,6 +491,7 @@ button:disabled {
   inset: 0;
 }
 .graph input {
+  pointer-events: none;
   opacity: 0;
   cursor: crosshair;
 }
