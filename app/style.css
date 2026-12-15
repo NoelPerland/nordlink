@@ -78,8 +78,7 @@ button:disabled {
 .choose,
 .spread,
 .row,
-.link,
-.fiber {
+.link {
   display: flex;
   align-items: center;
 }
@@ -988,68 +987,6 @@ dialog::backdrop {
 .quiet p {
   max-width: 44ch;
 }
-.fiber {
-  margin-top: 16px;
-  justify-content: space-between;
-  overflow: hidden;
-  background: #112d55;
-  color: #fffef6;
-  border-radius: 16px;
-  position: relative;
-  padding: clamp(32px, 4vw, 62px);
-}
-.fiber > div {
-  max-width: 43%;
-  position: relative;
-  z-index: 1;
-}
-.fiber h2 {
-  font-size: clamp(38px, 4vw, 60px);
-  font-weight: 500;
-  line-height: 1;
-}
-.fiber h2 em {
-  font:
-    italic 440 1.06em "Source Serif 4 Variable",
-    Georgia,
-    serif;
-  color: #f7ce79;
-}
-.fiber p {
-  color: #d8e6f4;
-  max-width: 38ch;
-  line-height: 1.55;
-  margin: 18px 0 24px;
-}
-.fiber span {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  font-weight: 550;
-}
-.fiber span svg {
-  transition: transform 0.35s ease;
-}
-.fiber:hover span svg {
-  transform: translateX(6px);
-}
-.fiber > svg {
-  width: 53%;
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  mask-image: linear-gradient(to right, transparent, #000 22%);
-}
-.pulse {
-  stroke-dasharray: 30 880;
-  animation: transit 4.5s linear infinite;
-}
-@keyframes transit {
-  to {
-    stroke-dashoffset: -910;
-  }
-}
 @media (max-width: 1100px) {
   .bar nav {
     gap: 20px;
@@ -1084,36 +1021,8 @@ dialog::backdrop {
   .hero h1 {
     font-size: clamp(44px, 9vw, 66px);
   }
-  .fiber > div {
-    max-width: 51%;
-  }
-  .fiber > svg {
-    width: 49%;
-  }
 }
 @media (max-width: 620px) {
-  .fiber {
-    display: block;
-    padding: 28px 24px 0;
-  }
-  .fiber > div {
-    max-width: 100%;
-  }
-  .fiber > svg {
-    width: calc(100% + 48px);
-    display: block;
-    position: relative;
-    margin: 0 -24px;
-    transform: none;
-    mask: none;
-  }
-  .fiber p {
-    font-size: 15px;
-    margin: 12px 0 16px;
-  }
-  .fiber > svg text {
-    font-size: 23px;
-  }
   .hero h1 {
     font-size: clamp(39px, 11.8vw, 60px);
   }
@@ -1141,11 +1050,6 @@ dialog::backdrop {
   }
   .actions {
     gap: 10px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .pulse {
-    display: none;
   }
 }
 

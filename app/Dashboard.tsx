@@ -11,12 +11,14 @@ import {
   Minus,
   X,
   MapPin,
-  ArrowDown,
+  Orbit,
 } from "lucide-react";
 import type { Network } from "../lib/network";
 import type { Summary } from "../lib/reports";
 import { providers } from "../lib/catalog";
-import { Week, FiberInvitation } from "./Signals";
+import { Week } from "./Signals";
+import { AtlasLens } from "./Motion";
+import FiberInvitation from "./Flight";
 import { historyPositions, nearestReading } from "../lib/history";
 import { useNord } from "./Shell";
 type Rows = Summary["reports"];
@@ -67,6 +69,7 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
         aria-label="Map of Sweden"
       >
         <g
+          className="atlas-layer"
           style={{
             transform:
               "translate(" +
@@ -85,6 +88,7 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
             width="1100"
             height="835"
           />
+          <AtlasLens />
           <g className="countries">
             <text x="146" y="221">
               NORWAY
@@ -580,8 +584,8 @@ export default function Dashboard({ slug }: { slug?: string }) {
               Quick check
             </button>
             {!p ? (
-              <a className="secondary" href="#providers">
-                View providers <ArrowDown size={16} />
+              <a className="secondary" href="#flight">
+                Signal flight <Orbit size={17} />
               </a>
             ) : (
               <button className="secondary" onClick={() => show("report")}>

@@ -19,3 +19,9 @@ Nordlink is a free English-language dashboard for Sweden. It serves residents ch
 - Run npm test, npm run typecheck and npm run build. Start the production build on port 3250, then run npm run test:browser. Set TEST_URL for each live origin including the portfolio prefix. Inspect phone and desktop layouts and retry keyboard navigation. Use fixtures for failure states and synthetic incidents.
 - After publishing, check both deployments and confirm production report reads. Refresh portfolio previews only for visible changes. Keep updates concise and use focused source reads.
 - For date selection regressions, run node scripts/check-chart.cjs against the running app. This intercepts network data in the test browser to cover missing dates, phone taps, mouse clicks and arrow keys.
+
+## Motion and interaction
+
+- app/Motion.tsx controls the night map lens and motion preference. The system reduced-motion setting takes priority. The dashboard should remain usable with all animation paused.
+- app/Flight.tsx and app/flight-engine.ts render the simulated journey at #flight. Keep native scrolling, the direct Lab link and offscreen suspension. Never use live outage data for visual decoration.
+- app/lab/RouteDrum.tsx shares its route selection and simulated minute with the topology and charts. Run node scripts/check-motion.mjs with TEST_URL set to each deployment. It covers the lens, scroll flight, pause switch, reduced motion, route flip, drag and keyboard navigation.

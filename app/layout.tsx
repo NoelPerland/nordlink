@@ -3,6 +3,7 @@ import { site } from "../lib/catalog";
 import Shell from "./Shell";
 import "@fontsource-variable/source-serif-4/standard-italic.css";
 import "./style.css";
+import "./motion.css";
 export const metadata = {
   metadataBase: new URL(site),
   icons: { icon: "/nordlink-static/icon.svg" },

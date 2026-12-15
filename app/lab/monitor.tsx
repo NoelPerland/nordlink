@@ -1,5 +1,6 @@
 "use client";
 
+import RouteDrum from "./RouteDrum";
 import { useEffect, useState } from "react";
 import { clock, end, onset, recovery, routes, sample } from "./model";
 
@@ -66,6 +67,7 @@ export default function Monitor() {
           Uppsala started losing packets at 09:30 UTC. Select a link to compare
           its latency, then replay the incident to see when it recovered.
         </p>
+        <RouteDrum selected={selected} select={select} minute={minute} />
         <section className="nl-stats" aria-label="Network totals">
           <div>
             Healthy links
@@ -129,6 +131,17 @@ export default function Monitor() {
                       strokeWidth={i === selected ? 4 : 2}
                       strokeDasharray={degraded ? "6 4" : undefined}
                     />
+                    {i === selected && (
+                      <path
+                        key={name}
+                        fill="none"
+                        className="trace-link"
+                        pathLength={1}
+                        strokeWidth="5"
+                        stroke="#f9c056"
+                        d={`M385 165 L${x} ${y}`}
+                      />
+                    )}
                     <circle
                       cx={x}
                       cy={y}

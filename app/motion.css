@@ -1,0 +1,553 @@
+.motion-switch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  height: 40px;
+  width: 40px;
+  color: var(--ink);
+  font-size: 0;
+  margin-inline: 14px -10px;
+}
+.motion-switch svg {
+  width: 17px;
+  height: 17px;
+}
+.motion-switch:hover {
+  color: var(--blue);
+}
+.motion-switch svg {
+  flex-shrink: 0;
+}
+html[data-still] {
+  scroll-behavior: auto;
+}
+html[data-still] *,
+html[data-still] *::before,
+html[data-still] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+.mapnote {
+  transform-origin: 20% 85%;
+  animation: city-in 0.45s cubic-bezier(0.15, 0.83, 0.3, 1) both;
+}
+@keyframes city-in {
+  from {
+    clip-path: circle(0% at 20% 85%);
+    transform: translateY(12px);
+  }
+  to {
+    clip-path: circle(130% at 20% 85%);
+    transform: none;
+  }
+}
+.atlas-layer {
+  will-change: transform;
+}
+.runway {
+  height: 190svh;
+  min-height: 980px;
+  position: relative;
+  scroll-margin-top: 9svh;
+}
+.flight {
+  position: sticky;
+  top: 9svh;
+  height: 82svh;
+  max-height: 850px;
+  min-height: 455px;
+  color: #fdfbf4;
+  background: #081f37;
+  overflow: hidden;
+  perspective: 1000px;
+  isolation: isolate;
+  --pad: clamp(28px, 5vw, 86px);
+}
+.flight canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+}
+.waypoints,
+.flight-nav {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  left: var(--pad);
+  right: var(--pad);
+  gap: 20px;
+  z-index: 2;
+}
+.waypoints {
+  top: 8%;
+  font-size: 14px;
+  font-weight: 520;
+  letter-spacing: 0.02em;
+  color: #e3effb;
+}
+.waypoints i {
+  height: 1px;
+  flex: 1;
+  background: #7ab6ea80;
+  position: relative;
+}
+.waypoints i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  transform: scaleX(var(--distance, 0));
+  background: #ffcf6a;
+}
+.waypoints i::after {
+  content: "";
+  position: absolute;
+  left: calc(var(--distance, 0) * 100%);
+  top: -4px;
+  width: 9px;
+  height: 9px;
+  background: #ffcf6a;
+  border-radius: 100%;
+}
+.story,
+.arrival {
+  position: absolute;
+  left: var(--pad);
+  top: 47%;
+  width: min(42%, 480px);
+  pointer-events: none;
+  transform-origin: 0 50%;
+  text-shadow: 0 2px 6px #081f37;
+}
+.story {
+  opacity: var(--intro, 1);
+  transform: translate3d(
+      calc(-55% * var(--push, 0)),
+      -50%,
+      calc(700px * var(--push, 0))
+    )
+    rotateY(calc(var(--bank, 0) * 1deg));
+  clip-path: inset(0 calc(47% * var(--push, 0)) 0 0);
+}
+.arrival {
+  opacity: var(--arrival, 0);
+  transform: translate3d(
+      calc(120% * (1 - var(--arrival, 0))),
+      -50%,
+      calc(-1000px * (1 - var(--arrival, 0)))
+    )
+    rotateY(calc(52deg * (1 - var(--arrival, 0))));
+}
+.dashboard .flight h2 {
+  font-size: clamp(52px, 6.6vw, 104px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+.flight em {
+  color: #f9cd70;
+  font:
+    italic 440 1.04em "Source Serif 4 Variable",
+    Georgia,
+    serif;
+}
+.flight p {
+  margin: 22px 0 0;
+  font-size: clamp(16px, 1.35vw, 21px);
+  line-height: 1.55;
+  max-width: 34ch;
+  color: #f0f5ff;
+  text-wrap: pretty;
+}
+.flight-nav {
+  bottom: 8%;
+}
+.flight-nav > * {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.flight-nav > span {
+  opacity: calc(1 - var(--arrival, 0));
+  text-shadow: 0 1px 4px #081f37;
+}
+.flight-nav a {
+  background: #ffda8b;
+  color: #10243f;
+  padding: 14px 21px;
+  font-weight: 590;
+  border-radius: 5px;
+}
+.flight-nav a:hover {
+  background: #ffe5ad;
+}
+.flight-nav a svg {
+  transition: transform 0.28s;
+}
+.flight-nav a:hover svg {
+  transform: translateX(4px);
+}
+.runway.still {
+  height: auto;
+  min-height: 0;
+}
+.still .flight {
+  position: relative;
+  top: 0;
+  height: clamp(420px, 40vw, 590px);
+}
+.still .waypoints i:after {
+  display: none;
+}
+.routes {
+  margin: 0 auto 34px;
+  --panel: clamp(290px, 33vw, 394px);
+  --radius: calc(var(--panel) * 0.93);
+}
+.viewport {
+  height: 270px;
+  perspective: 2300px;
+  perspective-origin: 50% 46%;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y;
+  user-select: none;
+}
+.rotor {
+  width: var(--panel);
+  height: 232px;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(-1 * var(--radius)))
+    rotateY(calc(var(--turn) + var(--drag, 0deg)));
+  transition: transform 0.72s cubic-bezier(0.19, 0.85, 0.22, 1.08);
+}
+.rotor[data-drag] {
+  transition: none;
+}
+.nord .route-face {
+  transition: visibility 0.28s;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  cursor: grab;
+  text-align: left;
+  touch-action: pan-y;
+}
+.nord .route-face.distant {
+  visibility: hidden;
+}
+.nord .route-face:active {
+  cursor: grabbing;
+}
+.flip-sheet,
+.front,
+.rear {
+  display: flex;
+  position: absolute;
+  inset: 0;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.flip-sheet {
+  transform-style: preserve-3d;
+  transition: transform 0.58s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.flipped .flip-sheet {
+  transform: rotateX(180deg);
+}
+.front,
+.rear {
+  padding: 22px 26px;
+  backface-visibility: hidden;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.front {
+  background: #dce7ed;
+  color: #153657;
+  transition:
+    color 0.4s,
+    background-color 0.45s;
+}
+.current .front {
+  background: #102e51;
+  color: #fffbef;
+}
+.front strong {
+  font:
+    italic 450 clamp(42px, 4vw, 60px)/1.1 "Source Serif 4 Variable",
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+.front .route-plot {
+  width: 100%;
+  height: 72px;
+  color: #4078ac;
+}
+.current .front .route-plot {
+  color: #93cded;
+}
+.current .fault .route-plot {
+  color: #ffd172;
+}
+.rear {
+  transform: rotateX(180deg);
+  background: #f6cb79;
+  color: #102d4b;
+}
+.endpoint,
+.endpoint span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.endpoint {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.endpoint b {
+  font-weight: 550;
+}
+.rear .endpoint:first-child {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+}
+.route-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.nord .route-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #17385c;
+}
+.route-controls span {
+  font-size: 14px;
+  min-width: 134px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.trace-link {
+  stroke-dasharray: 1;
+  animation: draw-link 0.8s cubic-bezier(0.15, 0.72, 0.28, 1) both;
+}
+@keyframes draw-link {
+  from {
+    stroke-dashoffset: 1;
+  }
+  70% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+html[data-still] .trace-link {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-still]) .nord .routes {
+    animation: arrival 0.75s cubic-bezier(0.17, 0.8, 0.18, 1) both;
+  }
+}
+@keyframes arrival {
+  from {
+    clip-path: inset(5% 30%);
+    transform: perspective(950px) translateZ(-180px) rotateX(-9deg);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(0);
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 1100px) {
+  .bar .motion-switch {
+    margin-inline: 8px 0;
+  }
+  .bar .btn {
+    margin-left: 10px;
+  }
+  .bar .stockholm {
+    display: none;
+  }
+}
+@media (max-width: 880px) {
+  .bar .motion-switch {
+    margin-left: auto;
+    margin-right: -8px;
+  }
+  .bar .btn {
+    margin-left: 0;
+  }
+  .routes {
+    --panel: 280px;
+  }
+  .rotor {
+    height: 215px;
+  }
+  .viewport {
+    height: 240px;
+  }
+}
+@media (max-width: 719px) {
+  .flight,
+  .still .flight {
+    --pad: 6%;
+    min-height: 540px;
+    height: 80svh;
+    top: 10svh;
+  }
+  .still .flight {
+    top: 0;
+  }
+  .waypoints {
+    top: 5%;
+    gap: 12px;
+    font-size: 12px;
+  }
+  .story,
+  .arrival {
+    top: 14%;
+    width: 88%;
+    transform-origin: 50% 0;
+  }
+  .story {
+    transform: translate3d(
+      0,
+      calc(-65% * var(--push, 0)),
+      calc(530px * var(--push, 0))
+    );
+  }
+  .arrival {
+    transform: translateZ(calc(-640px * (1 - var(--arrival, 0))));
+  }
+  .dashboard .flight h2 {
+    font-size: clamp(42px, 11vw, 65px);
+  }
+  .flight p {
+    font-size: 15px;
+    line-height: 1.42;
+    margin-top: 12px;
+    max-width: 40ch;
+  }
+  .flight-nav {
+    bottom: 4%;
+    gap: 6px;
+  }
+  .flight-nav a {
+    font-size: 13px;
+    padding: 12px;
+    gap: 6px;
+  }
+  .flight-nav > span {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .routes {
+    --panel: min(69vw, 312px);
+    margin-bottom: 20px;
+  }
+  .front,
+  .rear {
+    padding: 18px;
+  }
+  .front strong {
+    font-size: clamp(32px, 8.5vw, 44px);
+  }
+  .endpoint {
+    font-size: 12px;
+  }
+  .rotor {
+    height: 192px;
+  }
+  .viewport {
+    height: 216px;
+  }
+}
+@media (max-width: 420px) {
+  .bar {
+    gap: 6px;
+  }
+  .bar .motion-switch {
+    margin-right: 0;
+    width: 33px;
+  }
+  .bar .btn {
+    padding-inline: 7px;
+  }
+  .bar .burger {
+    width: 36px;
+    margin-right: -6px;
+  }
+  .flight-nav > span {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-height: 590px) {
+  .runway {
+    height: 185svh;
+    min-height: 640px;
+  }
+  .flight,
+  .still .flight {
+    top: 0;
+    height: 100svh;
+    min-height: 320px;
+  }
+  .story,
+  .arrival {
+    top: 45%;
+    width: 48%;
+  }
+  .story {
+    transform: translateY(-50%);
+  }
+  .arrival {
+    transform: translateY(-50%);
+  }
+  .dashboard .flight h2 {
+    font-size: 34px;
+  }
+  .flight p {
+    font-size: 13px;
+    margin: 6px 0;
+  }
+  .flight-nav {
+    bottom: 5%;
+  }
+  .flight-nav a {
+    padding: 9px 14px;
+  }
+  .waypoints {
+    top: 5%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-switch {
+    display: none;
+  }
+  .trace-link {
+    display: none;
+  }
+}

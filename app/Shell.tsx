@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { Plus, X, ArrowUpRight, Menu, CheckCircle2 } from "lucide-react";
 import { issues, providers, municipalities } from "../lib/catalog";
 import type { Summary } from "../lib/reports";
+import { MotionButton } from "./Motion";
 import Diagnostics from "./Diagnostics";
 type Modal = "report" | "test" | "about" | "privacy";
 type State = {
@@ -174,6 +175,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             </a>
           </nav>
           <StockholmTime />
+          <MotionButton />
           <button className="btn ink" onClick={() => show("report")}>
             <Plus size={17} />
             Report issue
