@@ -60,6 +60,40 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     [menu, toggle] = useState(false);
   const [summary, save] = useState<Summary>(),
     dialog = useRef<HTMLDialogElement>(null);
+  const burger = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    nav.current?.querySelector("a")?.focus({ preventScroll: true });
+    const desktop = matchMedia("(min-width:881px)");
+    function dismiss() {
+      toggle(false);
+    }
+    function outside(e: Event) {
+      if (
+        e.target instanceof Node &&
+        !nav.current?.contains(e.target) &&
+        !burger.current?.contains(e.target)
+      )
+        dismiss();
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        dismiss();
+        burger.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    desktop.addEventListener("change", dismiss);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+      desktop.removeEventListener("change", dismiss);
+    };
+  }, [menu]);
   const lab = path.endsWith("/lab"),
     provider = path.split("/providers/")[1];
   useEffect(() => {
@@ -99,6 +133,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
     if (modal) dialog.current?.showModal();
   }, [modal]);
   function show(m: Modal, c = "") {
+    if (menu) burger.current?.focus();
     toggle(false);
     town(c);
     set(m);
@@ -115,7 +150,12 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <a href={home} aria-label="Nordlink home">
             <Brand />
           </a>
-          <nav className={menu ? "open" : ""} onClick={() => toggle(false)}>
+          <nav
+            id="primary"
+            ref={nav}
+            className={menu ? "open" : ""}
+            onClick={() => toggle(false)}
+          >
             <a
               aria-current={!lab && !provider ? "page" : undefined}
               href={home}
@@ -139,6 +179,8 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             Report issue
           </button>
           <button
+            ref={burger}
+            aria-controls="primary"
             aria-expanded={menu}
             className="burger"
             aria-label="Navigation"

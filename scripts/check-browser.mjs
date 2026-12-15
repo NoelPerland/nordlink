@@ -36,7 +36,33 @@ try {
     if (process.env.SHOTS)
       await page.screenshot({ path: process.env.SHOTS + "/" + width + ".png" });
   }
-  console.log(await page.locator(".intro").innerText());
+  await page.setViewportSize({ width: 360, height: 640 });
+  const menu = page.getByRole("button", { name: "Navigation" });
+  await menu.click();
+  assert(
+    await page
+      .locator("nav a")
+      .first()
+      .evaluate((el) => el === document.activeElement),
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  assert(await menu.evaluate((el) => el === document.activeElement));
+  await menu.click();
+  await page.locator(".timestamp").click({timeout:4000});
+  assert.equal(await menu.getAttribute("aria-expanded"), "false");
+  const search = page.getByRole("textbox", { name: "Find a provider" });
+  await search.focus();
+  await search.press("ArrowDown");
+  assert(
+    await page
+      .locator(".matches a")
+      .first()
+      .evaluate((el) => el === document.activeElement),
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator(".matches").count(), 0);
+  await page.setViewportSize({ width: 1366, height: 768 });
   if (await page.locator(".week").count()) {
     const periods = page.locator(".week button");
     assert.equal(await periods.count(), 7);

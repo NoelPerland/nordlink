@@ -35,6 +35,8 @@ const cities: [string, number, number][] = [
   ["Visby", 369, 402],
 ];
 const sum = (rows: Rows) => rows.reduce((n, r) => n + r.count, 0);
+const countLabel = (n: number, kind = "") =>
+  n + " " + kind + (n === 1 ? "report" : "reports");
 const date = (s: string) =>
   new Date(s).toLocaleString("en-GB", {
     timeZone: "Europe/Stockholm",
@@ -214,8 +216,10 @@ function MapView({ rows, slug }: { rows: Rows; slug?: string }) {
           <b>{selected}</b>
           <div>
             {summary?.available
-              ? sum(local) + " reports in 24h"
-              : "Counts unavailable"}
+              ? countLabel(sum(local)) + " in 24h"
+              : summary
+                ? "Counts unavailable"
+                : "Checking reports…"}
             {local.some((r) => r.possible) ? " · Possible outage" : ""}
           </div>
           {!slug &&
@@ -254,7 +258,23 @@ function SearchBox() {
         if (!e.currentTarget.contains(e.relatedTarget)) set(false);
       }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") set(false);
+        const input = e.currentTarget.querySelector("input");
+        if (e.key === "Escape") {
+          input?.focus();
+          set(false);
+          return;
+        }
+        if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+        e.preventDefault();
+        if (!open) {
+          set(true);
+          return;
+        }
+        const links = Array.from(e.currentTarget.querySelectorAll("a"));
+        const index = links.findIndex((link) => link === e.target);
+        if (e.key === "ArrowDown") (links[index + 1] ?? input)?.focus();
+        else if (index === 0) input?.focus();
+        else links.at(index < 0 ? -1 : index - 1)?.focus();
       }}
       onSubmit={(e) => {
         e.preventDefault();
@@ -266,6 +286,7 @@ function SearchBox() {
       <Search size={22} />
       <input
         aria-label="Find a provider"
+        autoComplete="off"
         placeholder="Search internet providers"
         value={term}
         onFocus={() => set(true)}
@@ -287,7 +308,7 @@ function SearchBox() {
               </a>
             ))
           ) : (
-            <p>No match. Try Telia or Tele2.</p>
+            <p role="status">No match. Try Telia or Tele2.</p>
           )}
         </div>
       )}
@@ -483,7 +504,7 @@ export default function Dashboard({ slug }: { slug?: string }) {
         ? summary
           ? "Community counts unavailable"
           : "Checking community reports"
-        : sum(rows) + " community reports in 24h"
+        : countLabel(sum(rows), "community ") + " in 24h"
       : net === undefined
         ? "Checking national signals…"
         : !net?.radarAt
@@ -579,7 +600,11 @@ export default function Dashboard({ slug }: { slug?: string }) {
           </div>
           {p ? (
             !summary?.available ? (
-              <p>Local counts unavailable.</p>
+              <p>
+                {summary
+                  ? "Local counts unavailable."
+                  : "Checking local reports…"}
+              </p>
             ) : rows.length ? (
               rows.map((r) => (
                 <div className="row" key={r.municipality}>
@@ -675,21 +700,28 @@ export default function Dashboard({ slug }: { slug?: string }) {
           ) : summary?.available ? (
             <>
               <div className="metric">
-                {sum(summary.reports)} <span>reports across all providers</span>
+                {sum(summary.reports)}{" "}
+                <span>
+                  {sum(summary.reports) === 1 ? "report" : "reports"} across all
+                  providers
+                </span>
               </div>
               <div className="hours">
                 {summary.hours.map((n, i) => (
                   <div
                     key={i}
                     style={{
-                      height: Math.max(
-                        3,
-                        (110 * n) / Math.max(1, ...summary.hours),
-                      ),
+                      height:
+                        n === 0
+                          ? 0
+                          : Math.max(
+                              3,
+                              (110 * n) / Math.max(1, ...summary.hours),
+                            ),
                     }}
                     title={
-                      n +
-                      " reports · " +
+                      countLabel(n) +
+                      " · " +
                       (24 - i) +
                       "–" +
                       (23 - i) +

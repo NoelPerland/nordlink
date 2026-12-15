@@ -278,6 +278,7 @@ button:disabled {
   padding: 11px;
   color: var(--ink);
 }
+.matches a:focus-visible,
 .matches a:hover {
   background: #eef3fb;
 }
@@ -529,6 +530,9 @@ summary {
   height: 130px;
   margin-bottom: 12px;
 }
+.hours {
+  border-bottom: 1px solid var(--line);
+}
 .hours div {
   flex: 1;
   background: var(--blue);
@@ -664,20 +668,37 @@ dialog::backdrop {
     display: none;
   }
   .bar nav.open {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px 16px;
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
-    padding: 24px 5%;
+    padding: 12px 5%;
     border-block: 1px solid var(--line);
     background: var(--paper);
-    flex-wrap: wrap;
+  }
+  .bar nav.open > * {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+  .bar nav.open [aria-current] {
+    background: #e8effb;
+    color: var(--blue);
+    border-radius: 8px;
   }
   .bar nav [aria-current]:after {
     display: none;
   }
   .burger {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    margin-right: -10px;
+    align-items: center;
     display: flex;
   }
   .bar .btn {
