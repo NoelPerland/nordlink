@@ -196,7 +196,7 @@ function MapView({
           if (!drag.current?.moved) drag.current = null;
         }}
 
-        viewBox="0 0 680 500"
+        viewBox="-260 -18 1200 550"
         preserveAspectRatio="xMidYMid slice"
         role="img"
         aria-label="Map of Sweden"
@@ -297,6 +297,23 @@ function MapView({
           })}
         </g>
       </svg>
+      {zoom === 1 && (
+        <div className="parallels" aria-hidden="true">
+          {[66, 64, 62, 60, 58].map((lat) => {
+            const mercator = (n: number) =>
+              Math.log(Math.tan(Math.PI / 4 + (n * Math.PI) / 360));
+            const y = 231 - 840 * (mercator(lat) - mercator(62.9));
+            return (
+              <span
+                key={lat}
+                style={{ top: ((y + 18) / 5.5).toFixed(3) + "%" }}
+              >
+                {lat}°N
+              </span>
+            );
+          })}
+        </div>
+      )}
       <svg className="compass" viewBox="0 0 52 68" aria-hidden="true">
         <text
           x="26"
@@ -657,7 +674,7 @@ export default function Dashboard({ slug }: { slug?: string }) {
                 ? "Recent network alerts in Sweden"
                 : "No nationwide outage detected";
   return (
-    <main className="wrap dashboard">
+    <main className="wrap dashboard monitor">
       <section className="hero">
         <div className="intro">
           {p && (
@@ -666,15 +683,16 @@ export default function Dashboard({ slug }: { slug?: string }) {
             </a>
           )}
           <h1>
-            {p ? p.name + " outage reports" : "Internet outages in Sweden"}
+            {p ? (
+              p.name + " outage reports"
+            ) : (
+              <>
+                Internet outages
+                <br />
+                in Sweden
+              </>
+            )}
           </h1>
-          <p className="purpose">
-            {p
-              ? "See where customers have reported connection problems and check with " +
-                p.name +
-                " for confirmation."
-              : "Check for outages near you, compare reports by provider or test your internet connection."}
-          </p>
           <div className="status" role="status">
             {status}
           </div>
@@ -697,34 +715,13 @@ export default function Dashboard({ slug }: { slug?: string }) {
                     : "National data may miss local problems."}
             </p>
           )}
-          <dl className="summary-stats">
-            <div>
-              <dt>Reports in 24 hours</dt>
-              <dd>{summary?.available ? sum(rows) : "—"}</dd>
-            </div>
-
-            <div>
-              <dt>National incidents in 7 days</dt>
-              <dd>
-                {net?.radarAt && !net.radarStale ? net.events.length : "—"}
-              </dd>
-            </div>
-            <div>
-              <dt>
-                {net?.ripeStale
-                  ? "Last network count"
-                  : latest
-                    ? "Networks seen on " +
-                      new Date(latest.date).toLocaleDateString("en-GB", {
-                        month: "short",
-                        day: "numeric",
-                        timeZone: "UTC",
-                      })
-                    : "Visible networks"}
-              </dt>
-              <dd>{latest?.value ?? "—"}</dd>
-            </div>
-          </dl>
+          <p className="purpose">
+            {p
+              ? "See where customers have reported connection problems and check with " +
+                p.name +
+                " for confirmation."
+              : "Check your area or test your connection."}
+          </p>
           <div className="tools">
             {p ? (
               <a
@@ -742,169 +739,206 @@ export default function Dashboard({ slug }: { slug?: string }) {
               Quick check
             </button>
           </div>
+          <dl className="summary-stats">
+            <div>
+              <dt>
+                <a href="#providers">Reports</a> <span>24 hours</span>
+              </dt>
+              <dd>{summary?.available ? sum(rows) : "—"}</dd>
+            </div>
+
+            <div>
+              <dt>
+                <a href="#incidents">National incidents</a>{" "}
+                <span>Past week</span>
+              </dt>
+              <dd>
+                {net?.radarAt && !net.radarStale ? net.events.length : "—"}
+              </dd>
+            </div>
+            <div>
+              <dt>
+                {net?.ripeStale ? (
+                  "Last network count"
+                ) : latest ? (
+                  <>
+                    <a href="#statistics">Networks</a>{" "}
+                    <span>
+                      {new Date(latest.date).toLocaleDateString("en-GB", {
+                        month: "short",
+                        day: "numeric",
+                        timeZone: "UTC",
+                      })}
+                    </span>
+                  </>
+                ) : (
+                  "Visible networks"
+                )}
+              </dt>
+              <dd>{latest?.value ?? "—"}</dd>
+            </div>
+          </dl>
         </div>
         <MapView rows={rows} slug={slug} atlas={net?.atlas} />
       </section>
 
-      <section className="block reveal" id="statistics">
-        <h2>Swedish network statistics</h2>
-        <p>
-          See how many Swedish networks and IP address ranges were visible to
-          other networks over the past 30 days. Changes can reflect routine
-          routing updates as well as disruptions.
-        </p>
-        {net === undefined ? (
-          <p>Loading routing measurements…</p>
-        ) : net?.routing.length ? (
-          <Routing network={net} />
-        ) : (
-          <p>Routing history is unavailable. Try again later.</p>
-        )}
-      </section>
-      <div className="columns overview">
-        <section id="providers" className="reveal">
-          <h2>{p ? "Reports by municipality" : "Reports by provider"}</h2>
-          <p>
-            {p
-              ? "Customer reports from the last 24 hours."
-              : "Select a provider to see local reports from the past 24 hours."}
-          </p>
-          {p ? (
-            !summary?.available ? (
+      <div className="columns overview ledger">
+        <div>
+          <section id="providers" className="reveal">
+            <h2>{p ? "Reports by municipality" : "Reports by provider"}</h2>
+            <p>
+              {p
+                ? "Customer reports from the last 24 hours."
+                : "Select a provider for local reports from the last 24 hours."}
+            </p>
+            {p ? (
+              !summary?.available ? (
+                <p>
+                  {summary
+                    ? "Local counts unavailable."
+                    : "Checking local reports…"}
+                </p>
+              ) : rows.length ? (
+                rows.map((r) => (
+                  <div className="row" key={r.municipality}>
+                    {r.municipality}
+                    <span>
+                      {r.possible ? "Possible outage · " : ""}
+                      {r.count}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p>No reports for {p.name} in this period.</p>
+              )
+            ) : (
+              <table className="provider-table">
+                <thead>
+                  <tr>
+                    <th>Provider</th>
+                    <th>Areas reporting</th>
+                    <th>Reports</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {providers.map((provider) => {
+                    const local = rows.filter(
+                      (r) => r.provider === provider.slug,
+                    );
+                    return (
+                      <tr key={provider.slug}>
+                        <th scope="row">
+                          <a href={base + "/providers/" + provider.slug}>
+                            {provider.name}
+                          </a>
+                          {local.some((r) => r.possible) && (
+                            <strong>Possible outage</strong>
+                          )}
+                        </th>
+                        <td>
+                          {summary?.available
+                            ? new Set(local.map((r) => r.municipality)).size
+                            : "—"}
+                        </td>
+                        <td>{summary?.available ? sum(local) : "—"}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+            {!p && !summary?.available && (
+              <p>
+                {summary ? "Community counts unavailable." : "Loading counts…"}
+              </p>
+            )}
+            {p && (
+              <button className="link" onClick={() => show("report")}>
+                Report a problem with {p.name}
+              </button>
+            )}
+          </section>
+          <section className="block community reveal">
+            <h2>Community activity</h2>
+            {summary?.available ? (
+              <Community data={summary} base={base} />
+            ) : (
               <p>
                 {summary
-                  ? "Local counts unavailable."
-                  : "Checking local reports…"}
+                  ? "Community counts unavailable."
+                  : "Checking reports…"}
               </p>
-            ) : rows.length ? (
-              rows.map((r) => (
-                <div className="row" key={r.municipality}>
-                  {r.municipality}
-                  <span>
-                    {r.possible ? "Possible outage · " : ""}
-                    {r.count}
-                  </span>
-                </div>
-              ))
-            ) : (
-              <p>No reports for {p.name} in this period.</p>
-            )
-          ) : (
-            <table className="provider-table">
-              <thead>
-                <tr>
-                  <th>Provider</th>
-                  <th>Municipalities</th>
-                  <th>Reports</th>
-                </tr>
-              </thead>
-              <tbody>
-                {providers.map((provider) => {
-                  const local = rows.filter(
-                    (r) => r.provider === provider.slug,
-                  );
-                  return (
-                    <tr key={provider.slug}>
-                      <th scope="row">
-                        <a href={base + "/providers/" + provider.slug}>
-                          {provider.name}
-                        </a>
-                        {local.some((r) => r.possible) && (
-                          <strong>Possible outage</strong>
-                        )}
-                      </th>
-                      <td>
-                        {summary?.available
-                          ? new Set(local.map((r) => r.municipality)).size
-                          : "—"}
-                      </td>
-                      <td>{summary?.available ? sum(local) : "—"}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-          {!p && !summary?.available && (
-            <p>
-              {summary ? "Community counts unavailable." : "Loading counts…"}
-            </p>
-          )}
-          {p && (
+            )}
             <button className="link" onClick={() => show("report")}>
-              Report a problem with {p.name}
+              Report a connection problem
             </button>
-          )}
-        </section>
-        <section className="reveal">
-          <h2>National incidents</h2>
-          <p>
-            Explore the past seven days. Select a date to check for widespread
-            disruptions across Sweden.
-          </p>
-          {net?.atlas && (
-            <p>
-              <strong>{net.atlas.connected} public probes connected</strong>{" "}
-              across Sweden. RIPE Atlas · {date(net.atlas.at)} Stockholm time.
-              Probe counts alone cannot rule out an outage.
-            </p>
-          )}
-          {net?.alerts && (
-            <p>
-              IODA recorded {net.alerts.signals} national{" "}
-              {net.alerts.signals === 1 ? "alert" : "alerts"} in the hour ending{" "}
-              {date(net.alerts.at)}. Multiple alerts can relate to one incident.
-            </p>
-          )}
-          {net?.radarAt ? (
-            <Week network={net} />
+          </section>
+
+          <section id="incidents" className="national reveal">
+            <h2>National incidents</h2>
+
+            {net?.radarAt ? (
+              <Week network={net} />
+            ) : (
+              <p>
+                {net === undefined
+                  ? "Checking national data…"
+                  : "Incident feed unavailable."}
+              </p>
+            )}
+            {net?.atlas && (
+              <p>
+                RIPE Atlas saw{" "}
+                <strong>{net.atlas.connected} connected public probes</strong>{" "}
+                in Sweden on {date(net.atlas.at)}. Individual connections may
+                still be down.
+              </p>
+            )}
+            {net?.alerts && (
+              <p>
+                IODA recorded {net.alerts.signals} national{" "}
+                {net.alerts.signals === 1 ? "alert" : "alerts"} in the hour
+                ending {date(net.alerts.at)}. Multiple alerts can relate to one
+                incident.
+              </p>
+            )}
+            {net?.radarAt &&
+              net.events.length > 0 &&
+              (expanded ? net.events : net.events.slice(0, 3)).map((ev, i) => (
+                <div className="event" key={ev.start + i}>
+                  <strong>{ev.title}</strong>
+                  <p>
+                    {date(ev.start)} – {ev.end ? date(ev.end) : "End unknown"}
+                  </p>
+                  {ev.url && (
+                    <a href={ev.url} className="link">
+                      View source
+                    </a>
+                  )}
+                </div>
+              ))}
+            {net && net.events.length > 3 && (
+              <button className="link" onClick={() => expand(!expanded)}>
+                {expanded ? "Show fewer" : "Show all incidents"}
+              </button>
+            )}
+            <button className="link" onClick={() => show("about")}>
+              How Nordlink detects outages
+            </button>
+          </section>
+        </div>
+        <section className="block reveal" id="statistics">
+          <h2>Network visibility</h2>
+
+          {net === undefined ? (
+            <p>Loading routing measurements…</p>
+          ) : net?.routing.length ? (
+            <Routing network={net} />
           ) : (
-            <p>
-              {net === undefined
-                ? "Checking national data…"
-                : "Incident feed unavailable."}
-            </p>
+            <p>Routing history is unavailable. Try again later.</p>
           )}
-          {net?.radarAt &&
-            net.events.length > 0 &&
-            (expanded ? net.events : net.events.slice(0, 3)).map((ev, i) => (
-              <div className="event" key={ev.start + i}>
-                <strong>{ev.title}</strong>
-                <p>
-                  {date(ev.start)} – {ev.end ? date(ev.end) : "End unknown"}
-                </p>
-                {ev.url && (
-                  <a href={ev.url} className="link">
-                    View source
-                  </a>
-                )}
-              </div>
-            ))}
-          {net && net.events.length > 3 && (
-            <button className="link" onClick={() => expand(!expanded)}>
-              {expanded ? "Show fewer" : "Show all incidents"}
-            </button>
-          )}
-          <button className="link" onClick={() => show("about")}>
-            How Nordlink detects outages
-          </button>
         </section>
       </div>
-
-      <section className="block community reveal">
-        <h2>Community reports across Sweden</h2>
-        {summary?.available ? (
-          <Community data={summary} base={base} />
-        ) : (
-          <p>
-            {summary ? "Community counts unavailable." : "Checking reports…"}
-          </p>
-        )}
-        <button className="link" onClick={() => show("report")}>
-          Report a connection problem
-        </button>
-      </section>
-
       <section className="block reveal guide">
         <h2>Is the problem at home or on the network?</h2>
         <div>
@@ -992,7 +1026,6 @@ function Routing({ network }: { network: Network }) {
           />
         </div>
         <div>
-          <h3>Period summary</h3>
           <dl className="readings">
             {Object.entries({
               "Days with data": values.length + " of " + period,
