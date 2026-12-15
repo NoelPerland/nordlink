@@ -51,7 +51,10 @@ export function attachFlight(canvas: HTMLCanvasElement, still: boolean) {
   function measure() {
     const rect = track.getBoundingClientRect();
     const inset = parseFloat(getComputedStyle(stage).top) || 0;
-    goal = still ? 0 : clamp((inset - rect.top) / Math.max(1, rect.height - h));
+    goal =
+      still || rect.height <= h + 1
+        ? 0
+        : clamp((inset - rect.top) / Math.max(1, rect.height - h));
     if (!visible) progress = goal;
     request();
   }

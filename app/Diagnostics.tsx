@@ -186,7 +186,7 @@ export default function Diagnostics({ close }: { close: () => void }) {
           target="_blank"
           rel="noopener noreferrer"
         >
-          Open Cloudflare Speed Test ↗
+          Open Cloudflare Speed Test
         </a>
       )}
     </div>

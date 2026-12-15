@@ -1,16 +1,16 @@
 # Nordlink AI handoff
 
-Start with [README.md](README.md) for setup, source credits and deployment. Use Node 24. Check Git status and inspect the relevant component before editing. The December 2026 visual baseline is commit 72aca93. Portfolio preview e4ace89 lives in the separate portfolio repository.
+Start with [README.md](README.md) for setup, source credits and deployment. Use Node 24. Check Git status and inspect the relevant component before editing. Portfolio previews live in the separate portfolio repository.
 
 ## Product and five design decisions
 
 Nordlink is a free English-language dashboard for Sweden. It serves residents checking connectivity and technical users exploring the underlying signals. Keep live evidence and simulated traffic separate.
 
-1. Preserve the open layout, warm paper background, ink text, Geist UI and Source Serif 4 italic accents. The header uses Stockholm time. See app/Shell.tsx, app/layout.tsx and app/style.css.
+1. Preserve the open layout, warm paper background, ink text, upright Geist typography and plain-language statistics. The header uses Stockholm time. See app/Shell.tsx, app/layout.tsx and app/style.css.
 2. Keep the Swedish atlas interactive by touch, keyboard and mouse. app/Dashboard.tsx owns selection, zoom and provider filtering. public/nordlink-static/sweden.svg uses Natural Earth geography. Markers cover selected cities. Reports support all 290 municipalities.
-3. Network history displays RIPEstat routing visibility. Keep gaps visible and match each inspected point to its actual date. These counts do not measure household availability.
+3. Network history displays RIPEstat routing visibility. Keep gaps visible and match each inspected point to its actual date. The 7- and 30-day views include IPv4 and IPv6 prefixes and a CSV export. These counts do not measure household availability.
 4. Distinguish quiet, delayed and unavailable feeds. app/Signals.tsx shows seven rolling 24-hour periods. Community spikes are possible outages only. Never seed production to demonstrate activity.
-5. The animated Fiber Lab invitation opens app/lab. Preserve replay, acknowledgement, recovery and reduced motion. Lab must never write to reports.
+5. The compact Fiber Lab invitation opens app/lab. Only #flight expands the scroll animation. Preserve replay, acknowledgement, recovery and reduced motion. Lab must never write to reports.
 
 ## Boundaries and verification
 

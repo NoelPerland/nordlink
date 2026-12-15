@@ -58,7 +58,7 @@ export default function Monitor() {
         <div className="nl-title">
           <div>
             <h1>
-              Stockholm <em>Fiber Lab</em>
+              Stockholm Fiber Lab
             </h1>
           </div>
           <div className="nl-tag">Simulated data · {clock(minute)} UTC</div>
@@ -88,7 +88,7 @@ export default function Monitor() {
             </strong>
           </div>
           <div>
-            <a href="#incident">Active incidents ↓</a>
+            <a href="#incident">Active incidents</a>
             <strong className={incident ? "nl-warn" : ""}>
               {incident ? "1" : "0"}{" "}
               <em>

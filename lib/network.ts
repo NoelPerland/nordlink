@@ -9,7 +9,7 @@ type Event = {
 };
 export type Network = {
   events: Event[];
-  routing: { date: string; value: number }[];
+  routing: { date: string; value: number; ipv4?: number; ipv6?: number }[];
   radarSource: "Cloudflare Radar" | "IODA";
   radarAt: string | null;
   ripeAt: string | null;
@@ -31,20 +31,35 @@ export function parseRouting(raw: unknown): Network["routing"] {
       status: z.literal("ok"),
       data: z.object({
         stats: z.array(
-          z.object({ stats_date: stamp, asns_ris: z.number().int() }),
+          z.object({
+            stats_date: stamp,
+            asns_ris: z.number(),
+            v4_prefixes_ris: z.number().nullish(),
+            v6_prefixes_ris: z.number().nullish(),
+          }),
         ),
       }),
     })
     .parse(raw);
-  const days = new Map<string, number>();
+  const days = new Map<string, Network["routing"][number]>();
   for (const point of data.stats) {
-    if (point.asns_ris >= 0) days.set(point.stats_date, point.asns_ris);
+    if (point.asns_ris >= 0)
+      days.set(point.stats_date, {
+        date: point.stats_date,
+        value: point.asns_ris,
+        ...(point.v4_prefixes_ris != null && point.v4_prefixes_ris >= 0
+          ? { ipv4: point.v4_prefixes_ris }
+          : {}),
+        ...(point.v6_prefixes_ris != null && point.v6_prefixes_ris >= 0
+          ? { ipv6: point.v6_prefixes_ris }
+          : {}),
+      });
   }
   if (!days.size) throw new Error("Missing routing history");
   return [...days]
     .sort(([a], [b]) => a.localeCompare(b))
     .slice(-30)
-    .map(([date, value]) => ({ date, value }));
+    .map(([, point]) => point);
 }
 
 export function parseRadar(raw: unknown): Event[] {

@@ -148,13 +148,7 @@ html[data-still] *::after {
   letter-spacing: -0.04em;
   font-weight: 500;
 }
-.flight em {
-  color: #f9cd70;
-  font:
-    italic 440 1.04em "Source Serif 4 Variable",
-    Georgia,
-    serif;
-}
+
 .flight p {
   margin: 22px 0 0;
   font-size: clamp(16px, 1.35vw, 21px);
@@ -284,10 +278,9 @@ html[data-still] *::after {
   color: #fffbef;
 }
 .front strong {
-  font:
-    italic 450 clamp(42px, 4vw, 60px)/1.1 "Source Serif 4 Variable",
-    Georgia,
-    serif;
+  font-size: clamp(38px, 3.5vw, 52px);
+  font-weight: 550;
+  line-height: 1.1;
   letter-spacing: -0.035em;
 }
 .front .route-plot {

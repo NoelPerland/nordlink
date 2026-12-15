@@ -55,3 +55,25 @@ test("IODA signals use seconds and retain uncertainty", () => {
   assert.equal(Date.parse(event.end!) - Date.parse(event.start), 65000);
   assert.match(event.title, /Possible/);
 });
+
+test("daily prefix series preserve fractions, zeros and unavailable readings", () => {
+  const stats = [
+    {
+      stats_date: "2026-12-01T00:00:00",
+      asns_ris: 639,
+      v4_prefixes_ris: 5827,
+      v6_prefixes_ris: 942.5,
+    },
+    {
+      stats_date: "2026-12-02T00:00:00",
+      asns_ris: 638.5,
+      v4_prefixes_ris: 0,
+      v6_prefixes_ris: -1,
+    },
+  ];
+  const days = parseRouting({ status: "ok", data: { stats } });
+  assert.equal(days[0].ipv6, 942.5);
+  assert.equal(days[1].ipv4, 0);
+  assert.equal(days[1].ipv6, undefined);
+  assert.equal(days[1].value, 638.5);
+});

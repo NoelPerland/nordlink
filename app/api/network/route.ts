@@ -6,7 +6,7 @@ import { fetchEvents, fetchRouting, type Network } from "../../../lib/network";
 const events = unstable_cache(fetchEvents, ["se-events-v1"], {
   revalidate: 300,
 });
-const history = unstable_cache(fetchRouting, ["se-routing-v1"], {
+const history = unstable_cache(fetchRouting, ["se-routing-v2"], {
   revalidate: 86400,
 });
 let pending: Promise<Network> | undefined;

@@ -1,14 +1,15 @@
 import { GeistSans } from "geist/font/sans";
 import { site } from "../lib/catalog";
 import Shell from "./Shell";
-import "@fontsource-variable/source-serif-4/standard-italic.css";
+
 import "./style.css";
 import "./motion.css";
+import "./statistics.css";
 export const metadata = {
   metadataBase: new URL(site),
   icons: { icon: "/nordlink-static/icon.svg" },
   title: {
-    default: "Nordlink — Internet status in Sweden",
+    default: "Nordlink — Internet outages in Sweden",
     template: "%s · Nordlink",
   },
   description:

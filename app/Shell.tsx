@@ -8,7 +8,7 @@ import {
   FormEvent,
 } from "react";
 import { usePathname } from "next/navigation";
-import { Plus, X, ArrowUpRight, Menu, CheckCircle2 } from "lucide-react";
+import { Plus, X, Menu, CheckCircle2 } from "lucide-react";
 import { issues, providers, municipalities } from "../lib/catalog";
 import type { Summary } from "../lib/reports";
 import { MotionButton } from "./Motion";
@@ -169,6 +169,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
             >
               Providers
             </a>
+            <a href={home + "#statistics"}>Statistics</a>
             <button onClick={() => show("test")}>Speed test</button>
             <a aria-current={lab ? "page" : undefined} href={base + "/lab"}>
               Lab
@@ -201,9 +202,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
           <button onClick={() => show("about")}>Data & coverage</button>
           <button onClick={() => show("privacy")}>Privacy</button>
           <a href={base + "/lab"}>Fiber Lab</a>
-          <a href="https://noelperland.vercel.app/">
-            Noel Perland <ArrowUpRight size={14} />
-          </a>
+          <a href="https://noelperland.vercel.app/">Noel Perland</a>
         </div>
       </footer>
       <dialog

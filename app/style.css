@@ -191,36 +191,20 @@ button:disabled {
   letter-spacing: -0.04em;
   margin: 0 0 30px;
 }
-.hero em {
-  color: var(--blue);
-  font-family: "Source Serif 4 Variable", Georgia, serif;
-  font-weight: 450;
-  font-style: italic;
-  letter-spacing: -0.04em;
-  font-size: 1.085em;
-}
+
 .status {
   font-size: clamp(16px, 1.35vw, 20px);
   letter-spacing: -0.025em;
   font-weight: 520;
   gap: 11px;
 }
-.status i,
 .legend i {
   border-radius: 100%;
   width: 10px;
   height: 10px;
   display: inline-block;
 }
-.good {
-  background: #21865d;
-}
-.amber {
-  background: #c07412;
-}
-.neutral {
-  background: #87919c;
-}
+
 .timestamp,
 .small,
 .event p {
@@ -253,11 +237,7 @@ button:disabled {
 .search:focus-within {
   border-color: var(--blue);
 }
-.search button {
-  display: flex;
-  padding: 7px;
-  color: var(--ink);
-}
+
 .matches {
   position: absolute;
   top: calc(100% + 6px);
@@ -321,9 +301,9 @@ button:disabled {
   font-weight: 550;
 }
 .sea {
-  font-family: Georgia, serif;
+  font-family: inherit;
   font-size: 17px;
-  font-style: italic;
+  font-style: normal;
   letter-spacing: 1px;
   fill: #365e7d;
 }
@@ -454,16 +434,7 @@ button:disabled {
 .row svg {
   color: #71777d;
 }
-.avatar {
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  font-size: 14px;
-  letter-spacing: -0.6px;
-  color: white;
-}
+
 .metric {
   font-size: 34px;
   letter-spacing: -0.05em;
@@ -498,10 +469,7 @@ button:disabled {
 .graph:focus-within {
   outline: 1px solid var(--blue);
 }
-.graph path:last-of-type {
-  stroke-dasharray: 1200;
-  animation: draw 1.4s ease-out;
-}
+
 details {
   margin-top: 24px;
   border-top: 1px solid var(--line);
@@ -612,14 +580,7 @@ dialog::backdrop {
     transform: translateY(8px);
   }
 }
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1200;
-  }
-}
-.reveal.visible {
-  animation: in 0.65s ease both;
-}
+
 @media (max-width: 1060px) {
   .hero,
   .columns {
@@ -870,19 +831,6 @@ dialog::backdrop {
   margin-bottom: 20px;
 }
 
-.hero h1 em {
-  font-optical-sizing: auto;
-}
-.status .good {
-  position: relative;
-}
-.status .good:after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border: 1px solid #21865d73;
-  border-radius: 50%;
-}
 .status {
   margin-left: 4px;
 }

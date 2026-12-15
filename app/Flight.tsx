@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowRight, ArrowDown } from "lucide-react";
+
 import { attachFlight } from "./flight-engine";
 import { useStill } from "./Motion";
 
@@ -21,18 +21,14 @@ export default function FiberInvitation({ base }: { base: string }) {
           <span>Uppsala</span>
         </div>
         <div className="story">
-          <h2>
-            Fiber <em>Lab</em>
-          </h2>
+          <h2>Fiber Lab</h2>
           <p>
             Follow a simulated signal from Stockholm to Uppsala. Find out where
             packets go missing.
           </p>
         </div>
         <div aria-hidden className="arrival">
-          <h2>
-            Uppsala<em>.</em>
-          </h2>
+          <h2>Uppsala</h2>
           <p>
             The link is dropping packets. Inspect the incident and replay the
             recovery.
@@ -40,12 +36,15 @@ export default function FiberInvitation({ base }: { base: string }) {
         </div>
         <div className="flight-nav">
           <a className="lablink" href={base + "/lab"}>
-            Open the simulator <ArrowRight size={18} />
+            Open the simulator
           </a>
           {!still && (
-            <span>
-              <ArrowDown size={16} /> Scroll to fly
-            </span>
+            <>
+              <a className="secondary flight-start" href="#flight">
+                Signal flight
+              </a>
+              <span>Scroll to fly</span>
+            </>
           )}
         </div>
       </div>
